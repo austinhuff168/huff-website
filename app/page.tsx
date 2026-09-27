@@ -529,35 +529,7 @@ const currentReview = customerReviews[reviewIndex];
         </div>
       </section>
 
-      {/* MARKETS */}
-      <section className="bg-neutral-950 px-6 py-24 text-white md:px-10">
-        <div className="mx-auto max-w-[1500px]">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.35em] text-[#b21b24]">
-              Markets
-            </p>
-
-            <h2 className="mt-5 text-4xl font-light tracking-[-0.04em] text-white md:text-5xl">
-              Experience across industries.
-            </h2>
-          </div>
-
-          <div className="mt-12 grid border-t border-white/15 md:grid-cols-3">
-            {markets.map((market) => (
-              <div
-                key={market}
-                className="flex min-h-36 items-center border-b border-white/15 px-2 py-8 md:px-8"
-              >
-                <span className="text-3xl font-light tracking-[-0.04em] text-white md:text-4xl">
-                  {market}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-{/* CUSTOMER REVIEWS */}
+      {/* CUSTOMER REVIEWS */}
 <section className="bg-[#111111] px-6 py-24 text-white md:px-10 md:py-32">
   <div className="mx-auto max-w-[1500px]">
 

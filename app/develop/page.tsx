@@ -1,6 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Image from "next/image";
-
+import { projects } from "@/app/projects/data/projects";
 
 const services = [
   {
@@ -28,13 +28,15 @@ const services = [
 const opportunities = [
   {
     title: "East Arrowhead Offices",
+    slug: "arrowhead-offices",
     location: "Sioux Falls, South Dakota",
-    type: "Commercial Development",
-    status: "Concept + Feasibility",
+    type: "Business",
+    status: "Planning · Design · Construction",
     image: "/images/huffoffices/siouxfalls.JPG",
   },
   {
     title: "Brandon 90 Plaza",
+    slug: "brandon-90-plaza",
     location: "Aberdeen, South Dakota",
     type: "Commercial Development",
     status: "Planning",
@@ -42,35 +44,47 @@ const opportunities = [
   },
 ];
 
+/*
+  Historical projects are pulled directly from:
+  app/projects/data/projects.ts
+
+  Only the slug and development-specific involvement
+  need to be defined here.
+*/
 const historicalProjects = [
   {
-    title: "Refuge Retreats",
-    location: "Aberdeen, South Dakota",
-    involvement: "Planning · Preconstruction · Construction",
-    image: "/images/project-01.JPG",
-    href: "/projects/dacotah-bank-headquarters",
+    slug: "Refuge-Retreats",
+    involvement: "Development · Planning · Design-Build",
   },
   {
-    title: "example",
-    location: "Sioux Falls, South Dakota",
-    involvement: "Site Planning · Preconstruction · Construction",
-    image: "/images/huffoffices/",
-    href: "/projects",
+    slug: "Dakota-Pet-Care",
+    involvement: "Planning · Design · Construction",
   },
   {
-    title: "example",
-    location: "South Dakota",
-    involvement: "Concept Planning · Design · Construction",
-    image: "/images/design-01.jpg",
-    href: "/projects",
+    slug: "Huff-Headquarters",
+    involvement: "Planning · Design-Build · Construction",
   },
 ];
+
+const developmentProjects = historicalProjects
+  .map((item) => {
+    const project = projects.find(
+      (project) => project.slug === item.slug
+    );
+
+    if (!project) return null;
+
+    return {
+      ...project,
+      involvement: item.involvement,
+    };
+  })
+  .filter((project) => project !== null);
 
 export default function DevelopmentPage() {
   return (
     <main className="bg-white text-neutral-950">
-<Navbar active="develop" />
-      
+      <Navbar active="develop" />
 
       {/* HERO */}
       <section className="relative flex min-h-[760px] items-end overflow-hidden">
@@ -112,7 +126,6 @@ export default function DevelopmentPage() {
         </div>
       </section>
 
-     
       {/* CURRENT OPPORTUNITIES */}
       <section
         id="opportunities"
@@ -138,8 +151,9 @@ export default function DevelopmentPage() {
 
           <div className="mt-14 grid gap-6 md:grid-cols-2">
             {opportunities.map((project) => (
-              <article
-                key={project.title + project.location}
+              <a
+                key={project.slug}
+                href={`/projects/${project.slug}`}
                 className="group"
               >
                 <div className="relative h-[460px] overflow-hidden bg-neutral-200">
@@ -164,14 +178,20 @@ export default function DevelopmentPage() {
                     <p className="mt-3 text-sm text-white/65">
                       {project.location} · {project.type}
                     </p>
+
+                    <div className="mt-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-white opacity-0 transition duration-300 group-hover:opacity-100">
+                      <span>View Project</span>
+                      <span className="transition duration-300 group-hover:translate-x-2">
+                        →
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </article>
+              </a>
             ))}
           </div>
         </div>
       </section>
-
 
       {/* SERVICES */}
       <section className="bg-neutral-100 px-6 py-20 md:px-10 md:py-28">
@@ -218,20 +238,42 @@ export default function DevelopmentPage() {
 
           <div className="mt-16 grid border-t border-white/20 md:grid-cols-4">
             {[
-              ["01", "Understand", "Property, goals, market and existing conditions."],
-              ["02", "Test", "Site capacity, program, concepts and feasibility."],
-              ["03", "Validate", "Cost, schedule, constructability and strategy."],
-              ["04", "Move Forward", "Design, approvals, procurement and construction."],
+              [
+                "01",
+                "Understand",
+                "Property, goals, market and existing conditions.",
+              ],
+              [
+                "02",
+                "Test",
+                "Site capacity, program, concepts and feasibility.",
+              ],
+              [
+                "03",
+                "Validate",
+                "Cost, schedule, constructability and strategy.",
+              ],
+              [
+                "04",
+                "Move Forward",
+                "Design, approvals, procurement and construction.",
+              ],
             ].map(([number, title, text]) => (
               <div
                 key={number}
                 className="border-b border-white/20 py-10 md:border-r md:px-7 md:last:border-r-0"
               >
-                <p className="text-sm font-bold text-[#b21b24]">{number}</p>
+                <p className="text-sm font-bold text-[#b21b24]">
+                  {number}
+                </p>
 
-                <h3 className="mt-16 text-2xl font-light">{title}</h3>
+                <h3 className="mt-16 text-2xl font-light">
+                  {title}
+                </h3>
 
-                <p className="mt-5 leading-7 text-white/55">{text}</p>
+                <p className="mt-5 leading-7 text-white/55">
+                  {text}
+                </p>
               </div>
             ))}
           </div>
@@ -261,16 +303,16 @@ export default function DevelopmentPage() {
           </div>
 
           <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {historicalProjects.map((project, index) => (
-  <a
-    key={`${project.title}-${index}`}
-                href={project.href}
+            {developmentProjects.map((project) => (
+              <a
+                key={project.slug}
+                href={`/projects/${project.slug}`}
                 className="group"
               >
                 <div className="relative h-[420px] overflow-hidden bg-neutral-200">
                   <Image
-                    src={project.image}
-                    alt={project.title}
+                    src={project.images[0]}
+                    alt={project.name}
                     fill
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />
@@ -279,7 +321,7 @@ export default function DevelopmentPage() {
 
                   <div className="absolute inset-x-0 bottom-0 p-7 text-white">
                     <h3 className="text-2xl font-light">
-                      {project.title}
+                      {project.name}
                     </h3>
 
                     <p className="mt-3 text-sm text-white/60">
@@ -289,6 +331,13 @@ export default function DevelopmentPage() {
                     <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-white/80">
                       {project.involvement}
                     </p>
+
+                    <div className="mt-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-white opacity-0 transition duration-300 group-hover:opacity-100">
+                      <span>View Project</span>
+                      <span className="transition duration-300 group-hover:translate-x-2">
+                        →
+                      </span>
+                    </div>
                   </div>
                 </div>
               </a>
@@ -336,10 +385,12 @@ export default function DevelopmentPage() {
             </div>
 
             <a
-              href="/contact"
-              className="mt-10 inline-block rounded-full bg-[#8b0f16] px-8 py-4 text-xs font-bold uppercase tracking-[0.22em] text-white transition hover:bg-[#a3131c]"
-            >
-              Discuss an Opportunity
+  href="mailto:austin@huffconstructioninc.com?subject=Development%20Opportunity"
+  className="mt-10 inline-block rounded-full bg-[#8b0f16] px-8 py-4 text-xs font-bold uppercase tracking-[0.22em] text-white transition hover:bg-[#a3131c]"
+>
+  Discuss an Opportunity
+
+        
             </a>
           </div>
         </div>

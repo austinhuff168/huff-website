@@ -369,6 +369,22 @@ export const projects = [
       "/images/projects/meathouse_5.jpg",
     ],
   },
+ {
+    name: "Refuge Retreats",
+    slug: "Refuge-Retreats",
+    market: "Community",
+    location: "Aberdeen, SD",
+    size: "54 Units",
+    delivery: "Developer / Design-Build",
+    description: "The Refuge Retreats consists of 54 homes. All of these homes have a 1,495 sq.ft. floor plan with 2 bedrooms, 2 bathrooms, 2 stall garage, spacious kitchen and living room, 4 season sitting room, and patio.The development also holds a clubhouse to host community events, reunions, and daily gatherings, see more at www.therefugeretreats.com",
+    images: [
+      "/images/projects/refuge_11.jpg",
+      "/images/projects/refuge_2.jpg",
+      "/images/projects/refuge_33.jpg",
+      "/images/projects/refuge_4.jpg",
+      "/images/projects/refuge_5.jpg",
+    ],
+  },
   {
     name: "Dakota Pet Care",
     slug: "Dakota-Pet-Care",
