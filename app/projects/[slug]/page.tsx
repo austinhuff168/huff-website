@@ -151,7 +151,7 @@ export default async function ProjectPage({
                     >
                       <Image
                         src={image}
-                        alt={`${project.name} project photo ${index + 2}`}
+                        alt=""
                         fill
                         sizes={
                           fullWidth
