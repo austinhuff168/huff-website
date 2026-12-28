@@ -1,6 +1,7 @@
 import Navbar from "@/components/Navbar";
 import Image from "next/image";
 import { projects } from "@/app/projects/data/projects";
+import { developments } from "@/app/develop/data/developments";
 
 const services = [
   {
@@ -25,31 +26,11 @@ const services = [
   },
 ];
 
-const opportunities = [
-  {
-    title: "East Arrowhead Offices",
-    slug: "arrowhead-offices",
-    location: "Sioux Falls, South Dakota",
-    type: "Business",
-    status: "Planning · Design · Construction",
-    image: "/images/huffoffices/siouxfalls.JPG",
-  },
-  {
-    title: "Brandon 90 Plaza",
-    slug: "brandon-90-plaza",
-    location: "Aberdeen, South Dakota",
-    type: "Commercial Development",
-    status: "Planning",
-    image: "/images/development/brandonplaza_1.png",
-  },
-];
-
 /*
-  Historical projects are pulled directly from:
-  app/projects/data/projects.ts
+  Historical / completed development projects.
 
-  Only the slug and development-specific involvement
-  need to be defined here.
+  These continue to pull their information from:
+  app/projects/data/projects.ts
 */
 const historicalProjects = [
   {
@@ -150,16 +131,16 @@ export default function DevelopmentPage() {
           </div>
 
           <div className="mt-14 grid gap-6 md:grid-cols-2">
-            {opportunities.map((project) => (
+            {developments.map((development) => (
               <a
-                key={project.slug}
-                href={`/projects/${project.slug}`}
+                key={development.slug}
+                href={`/develop/${development.slug}`}
                 className="group"
               >
                 <div className="relative h-[460px] overflow-hidden bg-neutral-200">
                   <Image
-                    src={project.image}
-                    alt={project.title}
+                    src={development.hero}
+                    alt={development.title}
                     fill
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />
@@ -168,19 +149,20 @@ export default function DevelopmentPage() {
 
                   <div className="absolute bottom-0 left-0 p-8 text-white">
                     <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#d12730]">
-                      {project.status}
+                      {development.status}
                     </p>
 
                     <h3 className="mt-4 text-3xl font-light">
-                      {project.title}
+                      {development.title}
                     </h3>
 
                     <p className="mt-3 text-sm text-white/65">
-                      {project.location} · {project.type}
+                      {development.location} · {development.type}
                     </p>
 
                     <div className="mt-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-white opacity-0 transition duration-300 group-hover:opacity-100">
-                      <span>View Project</span>
+                      <span>Explore Development</span>
+
                       <span className="transition duration-300 group-hover:translate-x-2">
                         →
                       </span>
@@ -334,6 +316,7 @@ export default function DevelopmentPage() {
 
                     <div className="mt-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-white opacity-0 transition duration-300 group-hover:opacity-100">
                       <span>View Project</span>
+
                       <span className="transition duration-300 group-hover:translate-x-2">
                         →
                       </span>
@@ -385,12 +368,10 @@ export default function DevelopmentPage() {
             </div>
 
             <a
-  href="mailto:austin@huffconstructioninc.com?subject=Development%20Opportunity"
-  className="mt-10 inline-block rounded-full bg-[#8b0f16] px-8 py-4 text-xs font-bold uppercase tracking-[0.22em] text-white transition hover:bg-[#a3131c]"
->
-  Discuss an Opportunity
-
-        
+              href="mailto:austin@huffconstructioninc.com?subject=Development%20Opportunity"
+              className="mt-10 inline-block rounded-full bg-[#8b0f16] px-8 py-4 text-xs font-bold uppercase tracking-[0.22em] text-white transition hover:bg-[#a3131c]"
+            >
+              Discuss an Opportunity
             </a>
           </div>
         </div>

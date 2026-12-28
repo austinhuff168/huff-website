@@ -26,11 +26,12 @@ export const projects = [
     delivery: "Construction",
     description: "",
     images: [
-      "/images/projects/DB_1.jpg",
-      "/images/projects/DB_2.jpg",
+      "/images/projects/DB_6.jpg",
+      "/images/projects/DB_7.jpg",
       "/images/projects/DB_3.jpg",
       "/images/projects/DB_4.jpg",
       "/images/projects/DB_5.jpg",
+"/images/projects/DB_8.jpg",
     ],
   },
   {
@@ -40,13 +41,11 @@ export const projects = [
     location: "Sioux Falls, SD",
     size: "68,000 SF",
     delivery: "Construction",
-    description: "",
+    description: "The Sioux Falls Career and Technical Education Academy addition expanded the facility to support hands-on agricultural education and career-focused learning. The project features a durable precast concrete building addition with flexible instructional and lab spaces, along with an integrated greenhouse that gives students opportunities for practical, real-world learning in agriculture and related fields.",
     images: [
-      "/images/projects/CTE_1.jpeg",
-      "/images/projects/CTE_2.jpeg",
-      "/images/projects/CTE_3.jpeg",
-      "/images/projects/CTE_4.jpeg",
-      "/images/projects/CTE_5.jpeg",
+      "/images/projects/CTE_6.jpg",
+      "/images/projects/CTE_2.jpg",
+      "/images/projects/CTE_3.jpg",
     ],
   },
   {
@@ -59,10 +58,6 @@ export const projects = [
     description: "Huff Construction served as the general contractor for the Dynamic Dental project, managing the project from bidding through construction. The team provided site supervision and project management while also completing framing and finish carpentry work.",
     images: [
       "/images/projects/dynamicdental_1.jpg",
-      "/images/projects/dynamicdental_2.jpg",
-      "/images/projects/dynamicdental_3.jpg",
-      "/images/projects/dynamicdental_4.jpg",
-      "/images/projects/dynamicdental_5.jpg",
     ],
   },
   {
@@ -74,11 +69,14 @@ export const projects = [
     delivery: "Construction",
     description: "",
     images: [
+      "/images/projects/Gerber_Hall_6.jpg",
       "/images/projects/Gerber_Hall_1.jpg",
-      "/images/projects/Gerber_Hall_2.jpg",
-      "/images/projects/Gerber_Hall_3.jpg",
-      "/images/projects/Gerber_Hall_4.jpg",
-      "/images/projects/Gerber_Hall_5.jpg",
+      "/images/projects/Gerber_Hall_8.jpg",
+"/images/projects/Gerber_Hall_7.jpg",
+"/images/projects/Gerber_Hall_8.jpg",
+"/images/projects/Gerber_Hall_10.jpg",
+
+
     ],
   },
   {
@@ -94,7 +92,6 @@ export const projects = [
       "/images/projects/aberdeenderm_2.jpg",
       "/images/projects/aberdeenderm_3.jpg",
       "/images/projects/aberdeenderm_4.jpg",
-      "/images/projects/aberdeenderm_5.jpg",
     ],
   },
   {
@@ -120,13 +117,10 @@ export const projects = [
     location: "Aberdeen, SD",
     size: "",
     delivery: "Construction",
-    description: "",
+    description: "Huff Construction provided the framing scope for the Sanford Clinic addition to the main hospital campus in Aberdeen. The project expanded the existing healthcare facility, requiring careful coordination with ongoing hospital operations and surrounding trades. Huff’s framing work helped establish the structure and interior framework for the new clinic spaces while supporting the project’s demanding healthcare construction requirements.",
     images: [
       "/images/projects/sanfordclinic_1.jpg",
       "/images/projects/sanfordclinic_2.jpg",
-      "/images/projects/sanfordclinic_3jpg",
-      "/images/projects/sanfordclinic_4.jpg",
-      "/images/projects/sanfordclinic__5.jpg",
     ],
   },
   {
@@ -136,13 +130,13 @@ export const projects = [
     location: "Redfield, SD",
     size: "22,000 SF",
     delivery: "Design-Build",
-    description: "",
+    description: "This small design-build project for a private insurance company in Redfield, South Dakota, brought design and construction together under one coordinated team. The new office was planned around the company’s day-to-day operations, providing a professional and welcoming environment for both employees and clients while delivering an efficient, cost-conscious building tailored to the owner’s needs.",
     images: [
-      "/images/projects/Malpert_1.JPG",
-      "/images/projects/Malpert_2.JPG",
-      "/images/projects/Malpert_3.JPG",
-      "/images/projects/Malpert_4.JPG",
-      "/images/projects/Malpert_5.JPG",
+      "/images/projects/Malpert_1.jpg",
+      "/images/projects/Malpert_2.jpg",
+      "/images/projects/Malpert_3.jpg",
+"/images/projects/Malpert_4.jpg",
+"/images/projects/Malpert_5.jpg",
     ],
   },
   {
@@ -152,9 +146,8 @@ export const projects = [
     location: "Elk Point, SD",
     size: "22,000 SF",
     delivery: "Construction Manager",
-    description: "",
+    description: "The Elk Point-Jefferson School District addition expanded the existing school with a new gymnasium, cafeteria, and welcoming lobby space designed to support students, staff, and the community. The addition provides flexible spaces for athletics, dining, school events, and everyday student activities while creating an improved gathering and entry experience for the district.",
     images: [
-      "/images/projects/ElkPoint_2.jpg",
       "/images/projects/ElkPoint_1.jpg",
       "/images/projects/ElkPoint_3.jpg",
       "/images/projects/ElkPoint_4.jpg",
@@ -168,7 +161,7 @@ export const projects = [
     location: "Watertown, SD",
     size: "22,000 SF",
     delivery: "General Contractor",
-    description: "",
+    description: "The City Hall addition expanded the existing municipal facility to better serve both city operations and the community. The project added a new courtroom along with supporting spaces designed to accommodate public proceedings, staff needs, and day-to-day municipal functions. The addition was carefully integrated with the existing City Hall to create a cohesive, functional facility while allowing the building to continue serving the community for years to come.",
     images: [
       "/images/projects/Watertown_Cityhall_1.JPG",
       "/images/projects/Watertown_Cityhall_2.JPG",
@@ -184,13 +177,12 @@ export const projects = [
     location: "Aberdeen, Pierre, Watertown, Sioux Falls, SD",
     size: "50,000 SF",
     delivery: "General Contractor",
-    description: "Huff Construction completed a 50,000-square-foot renovation of the Hobby Lobby store on an accelerated six-month construction schedule, with a final project cost of $2.2 million. In addition to this project, Huff Construction has completed Hobby Lobby locations throughout South Dakota, including stores in Pierre, Watertown, and Sioux Falls.",
+    description: "Huff Construction completed a 50,000-square-foot renovation of the Hobby Lobby store on an accelerated six-month construction schedule, with a final project cost of $2.2 million. In addition to this project in Aberdeen, Huff Construction has completed Hobby Lobby locations throughout South Dakota, including stores in Pierre, Watertown, and Sioux Falls.",
     images: [
       "/images/projects/hobbylobby_1.jpg",
-      "/images/projects/hobbylobby_2.jpg",
-      "/images/projects/hobbylobby_3.jpg",
       "/images/projects/hobbylobby_4.jpg",
-      "/images/projects/hobbylobby_5.jpg",
+      "/images/projects/hobbylobby_3.jpg",
+"/images/projects/hobbylobby_5.jpg",
     ],
   },
   {
@@ -206,7 +198,6 @@ export const projects = [
       "/images/projects/TacoJohns_2.JPG",
       "/images/projects/TacoJohns_3.JPG",
       "/images/projects/TacoJohns_4.JPG",
-      "/images/projects/TacoJohns_5.JPG",
     ],
   },
   {
@@ -216,23 +207,21 @@ export const projects = [
     location: "Norfolk, NE",
     size: "22,000 SF",
     delivery: "Construction Manager",
-    description: "",
+    description: "The Norfolk Middle School addition expanded the existing school with a two-story addition designed primarily to provide additional classroom space. The project increased instructional capacity while integrating the new spaces with the existing facility, creating modern learning environments that support the district’s continued growth and evolving educational needs.",
     images: [
       "/images/projects/Norfolk_Middle_1.jpg",
       "/images/projects/Norfolk_Middle_2.jpg",
       "/images/projects/Norfolk_Middle_3.jpg",
-      "/images/projects/Norfolk_Middle_4.jpg",
-      "/images/projects/Norfolk_Middle_5.jpg",
-    ],
+      "/images/projects/Norfolk_Middle_4.jpg",    ],
   },
   {
     name: "Malchow's Plaza",
     slug: "Malchows-Plaza",
     market: "Community",
     location: "Aberdeen, SD",
-    size: "22,000 SF",
+    size: "11,000 SF",
     delivery: "General Contractor",
-    description: "",
+    description: "This downtown redevelopment project transformed an existing retail property through a combination of renovation and new construction, creating an updated destination within the heart of the community. The project also introduced a large outdoor plaza designed for community gatherings, events, and everyday use, strengthening the connection between the building and the surrounding downtown area.",
     images: [
       "/images/projects/Malchows_1.JPG",
       "/images/projects/Malchows_2.JPG",
@@ -254,7 +243,6 @@ export const projects = [
       "/images/projects/lust_2.jpg",
       "/images/projects/lust_3.jpg",
       "/images/projects/lust_4.jpg",
-      "/images/projects/lust_5.jpg",
     ],
   },
   {
@@ -270,7 +258,6 @@ export const projects = [
       "/images/projects/Presentation_Place_2.jpg",
       "/images/projects/Presentation_Place_3.jpg",
       "/images/projects/Presentation_Place_4.jpg",
-      "/images/projects/Presentation_Place_5.jpg",
     ],
   },
   {
@@ -285,8 +272,6 @@ export const projects = [
       "/images/projects/Britton_1.jpg",
       "/images/projects/Britton_2.jpg",
       "/images/projects/Britton_3.jpg",
-      "/images/projects/Britton_4.jpg",
-      "/images/projects/Britton_5.jpg",
     ],
   },
   {
@@ -314,17 +299,14 @@ export const projects = [
     delivery: "General Contractor",
     description: "The Runnings of Aberdeen project included a 94,000-square-foot remodel along with a 16,000-square-foot addition to the existing retail facility. The project also featured a completely redesigned façade and new main entrance, giving the store an updated presence while improving the overall function and appearance of the facility.",
     images: [
-      "/images/projects/runnings_1.jpg",
-      "/images/projects/runnings_2.jpg",
       "/images/projects/runnings_3.jpg",
-      "/images/projects/runnings_4.jpg",
-      "/images/projects/runnings_5.jpg",
+      "/images/projects/runnings_2.jpg",
     ],
   },
   {
     name: "Heiser's Jewelry",
     slug: "Heisers-Jewlry",
-    market: "Multi-Family",
+    market: "Business",
     location: "Aberdeen, SD",
     size: "6,500 SF",
     delivery: "General Contractor",
@@ -332,9 +314,6 @@ export const projects = [
     images: [
       "/images/projects/Heisers_1.jpg",
       "/images/projects/Heisers_2.jpg",
-      "/images/projects/Heisers_3.jpg",
-      "/images/projects/Heisers_4.jpg",
-      "/images/projects/Heisers_5.jpg",
     ],
   },
   {
@@ -350,7 +329,6 @@ export const projects = [
       "/images/projects/streetcorner_2.jpg",
       "/images/projects/streetcorner_3.jpg",
       "/images/projects/streetcorner_4.jpg",
-      "/images/projects/streetcorner_5.jpg",
     ],
   },
   {
@@ -362,11 +340,7 @@ export const projects = [
     delivery: "General Contractor",
     description: "",
     images: [
-      "/images/projects/meathouse_1.jpg",
       "/images/projects/meathouse_2.jpg",
-      "/images/projects/meathouse_3.jpg",
-      "/images/projects/meathouse_4.jpg",
-      "/images/projects/meathouse_5.jpg",
     ],
   },
  {
@@ -398,7 +372,6 @@ export const projects = [
       "/images/projects/petcare_2.jpg",
       "/images/projects/petcare_3.jpg",
       "/images/projects/petcare_4.jpg",
-      "/images/projects/petcare_5.jpg",
     ],
   },
   {
@@ -413,7 +386,7 @@ export const projects = [
       "/images/projects/montgomerys_1.jpg",
       "/images/projects/montgomerys_2.jpg",
       "/images/projects/montgomerys_3.jpg",
-      "/images/projects/montgomerys_4.jpg",
+      "/images/projects/montgomerys_6.jpg",
       "/images/projects/montgomerys_5.jpg",
     ],
   },
@@ -424,13 +397,9 @@ export const projects = [
     location: "Aberdeen, SD",
     size: "15,000 SF",
     delivery: "General Contractor",
-    description: "",
+    description: "This single-story, two-tenant commercial building was designed to provide flexible, independent spaces within one cohesive facility. Each tenant has a dedicated entrance and functional interior layout, while the shared exterior design creates a unified and professional presence for the property.",
     images: [
       "/images/projects/clarkstem_1.jpg",
-      "/images/projects/clarkstem_2.jpg",
-      "/images/projects/clarkstem_3.jpg",
-      "/images/projects/clarkstem_4.jpg",
-      "/images/projects/clarkstem_5.jpg",
     ],
   },
  {
@@ -440,13 +409,11 @@ export const projects = [
     location: "Aberdeen, SD",
     size: "",
     delivery: "General Contractor",
-    description: "",
+    description: "Harr Motors is a locally established automotive dealership designed to support vehicle sales, customer service, and day-to-day dealership operations. The facility provides a professional, welcoming environment for customers while incorporating the functional spaces needed to efficiently serve the dealership’s staff and automotive business.",
     images: [
       "/images/projects/harrmotors_1.jpg",
       "/images/projects/harrmotors_2.jpg",
       "/images/projects/harrmotors_3.jpg",
-      "/images/projects/harrmotors_4.jpg",
-      "/images/projects/harrmotors_5.jpg",
     ],
   },
 
@@ -459,11 +426,9 @@ export const projects = [
     delivery: "General Contractor",
     description: "ATEC Academy is a hands-on educational facility located on the Aberdeen Central High School campus. Designed to support a variety of career and technical programs, the building includes full-service kitchens, media and technology spaces, automotive learning areas, and offices for staff. The facility provides students with dedicated spaces for practical, career-focused learning and skill development.",
     images: [
-      "/images/projects/ATEC_1.jpg",
+      "/images/projects/ATEC_5.jpg",
       "/images/projects/ATEC_2.jpg",
       "/images/projects/ATEC_3.jpg",
-      "/images/projects/ATEC_4.jpg",
-      "/images/projects/ATEC_5.jpg",
     ],
   },
   {
@@ -491,11 +456,7 @@ export const projects = [
     delivery: "General Contractor",
     description: "Huff Construction served as the general contractor for this healthcare expansion, providing estimating, scheduling, project management, and self-performed construction services. The project connected to an existing assisted living facility and included a 10,000-square-foot assisted living addition along with a 22,000-square-foot hospital, emergency room, and clinic. Originally scheduled for 18 months, the project was completed in 16 months despite additional work being added during construction, with minimal callbacks following completion.",
     images: [
-      "/images/projects/eureka_1.jpg",
-      "/images/projects/eureka_2.jpg",
       "/images/projects/eureka_3.jpg",
-      "/images/projects/eureka_4.jpg",
-      "/images/projects/eureka_5.jpg",
     ],
   },
 ];

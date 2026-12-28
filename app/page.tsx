@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
@@ -115,6 +115,19 @@ const customerReviews = [
 ];
 
 export default function Home() {
+  const [showIntro, setShowIntro] = useState(false);
+
+  useEffect(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  try {
+    if (sessionStorage.getItem("huff-intro-seen")) return;
+    sessionStorage.setItem("huff-intro-seen", "1");
+  } catch {}
+
+  setShowIntro(true);
+}, []);
+
   const selectedProjectSlugs = [
     "dacotah-bank-headquarters",
     "sioux-falls-career-tech-addition",
@@ -122,6 +135,8 @@ export default function Home() {
     "Britton-Hecla-Community-Center",
     "Montgomerys",
     "Runnings",
+    "Refuge-Retreats",
+    "Dakota-Pet-Care",
   ];
 
   const selectedProjects = selectedProjectSlugs
@@ -129,28 +144,24 @@ export default function Home() {
     .filter((project) => project !== undefined);
 
   const [projectIndex, setProjectIndex] = useState(0);
+  const [animateProjects, setAnimateProjects] = useState(true);
 
-  const visibleProjects = [
-    selectedProjects[projectIndex % selectedProjects.length],
-    selectedProjects[(projectIndex + 1) % selectedProjects.length],
-    selectedProjects[(projectIndex + 2) % selectedProjects.length],
+  useEffect(() => {
+    if (selectedProjects.length !== 8) return;
+    const timer = window.setInterval(() => {
+      setAnimateProjects(true);
+      setProjectIndex((current) => current + 1);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [selectedProjects.length]);
+
+  // The first four cards are repeated at the end for a seamless loop.
+  const carouselProjects = [
+    ...selectedProjects,
+    ...selectedProjects.slice(0, 4),
   ];
 
-  const nextProjects = () => {
-    setProjectIndex(
-      (current) => (current + 3) % selectedProjects.length
-    );
-  };
-
-  const previousProjects = () => {
-    setProjectIndex(
-      (current) =>
-        (current - 3 + selectedProjects.length) %
-        selectedProjects.length
-    );
-  };
-
-const [reviewIndex, setReviewIndex] = useState(0);
+  const [reviewIndex, setReviewIndex] = useState(0);
 
 const nextReview = () => {
   setReviewIndex(
@@ -166,9 +177,140 @@ const previousReview = () => {
   );
 };
 
+const moveIntroToHeader = (element: HTMLDivElement) => {
+  const target = document.getElementById("huff-header-logo");
+
+  if (!target) {
+    setShowIntro(false);
+    return;
+  }
+
+  const start = element.getBoundingClientRect();
+  const end = target.getBoundingClientRect();
+
+  const scale = (end.height * 0.95) / start.height;
+
+  const targetX = end.left + end.width * 0.10;
+  const targetY = end.top + end.height * 0.5;
+
+  const moveX = targetX - (start.left + start.width / 2);
+  const moveY = targetY - (start.top + start.height / 2);
+
+  const animation = element.animate(
+    [
+      {
+        transform: "translate(0px, 0px) scale(1)",
+        opacity: 1,
+      },
+      {
+        transform: `translate(${moveX}px, ${moveY}px) scale(${scale})`,
+        opacity: 1,
+        offset: 0.85,
+      },
+      {
+        transform: `translate(${moveX}px, ${moveY}px) scale(${scale})`,
+        opacity: 0,
+      },
+    ],
+    {
+      duration: 1200,
+      easing: "cubic-bezier(0.65, 0, 0.25, 1)",
+      fill: "forwards",
+    }
+  );
+
+  animation.onfinish = () => setShowIntro(false);
+};
+
 const currentReview = customerReviews[reviewIndex];
   return (
     <main className="min-h-screen bg-white text-neutral-950">
+
+ 
+{/* CINEMATIC HOME INTRO */}
+{showIntro && (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden"
+  >
+    {/* BACKGROUND */}
+    <div
+      className="absolute inset-0"
+      style={{
+        backgroundColor: "rgba(0, 0, 0, 0.4)",
+        backdropFilter: "blur(8px)",
+        animation: "huffBackgroundReveal 5200ms linear forwards",
+      }}
+    />
+
+    {/* LOGO */}
+    <div
+      className="relative h-[98vh] w-screen"
+      style={{
+        transformOrigin: "center center",
+      }}
+    >
+      <Image
+        src="/images/H Logo 2.png"
+        alt=""
+        fill
+        priority
+        unoptimized
+        sizes="100vw"
+        className="object-contain"
+        style={{
+          maskImage:
+            "linear-gradient(225deg, black 45%, transparent 55%)",
+          maskSize: "300% 300%",
+          maskRepeat: "no-repeat",
+          WebkitMaskImage:
+            "linear-gradient(225deg, black 45%, transparent 55%)",
+          WebkitMaskSize: "300% 300%",
+          WebkitMaskRepeat: "no-repeat",
+          animation: "huffLogoReveal 4000ms linear forwards",
+        }}
+        onAnimationEnd={(e) => {
+          if (e.animationName === "huffLogoReveal") {
+            const logo = e.currentTarget.parentElement;
+
+            if (logo instanceof HTMLDivElement) {
+              moveIntroToHeader(logo);
+            }
+          }
+        }}
+      />
+    </div>
+
+    <style>{`
+      @keyframes huffLogoReveal {
+        0% {
+          mask-position: 0% 100%;
+          -webkit-mask-position: 0% 100%;
+        }
+
+        75%, 100% {
+          mask-position: 100% 0%;
+          -webkit-mask-position: 100% 0%;
+        }
+      }
+
+      @keyframes huffBackgroundReveal {
+        0%, 76.923% {
+          background-color: rgba(0, 0, 0, 0.4);
+          backdrop-filter: blur(8px);
+        }
+
+        100% {
+          background-color: rgba(0, 0, 0, 0);
+          backdrop-filter: blur(0px);
+        }
+      }
+    `}</style>
+  </div>
+)}
+
+    
+
       <Navbar active="construction" />
 
       {/* HERO */}
@@ -188,7 +330,7 @@ const currentReview = customerReviews[reviewIndex];
 
         <div className="relative z-10 mx-auto w-full max-w-[1500px] px-6 pt-28 md:px-10">
           <div className="max-w-5xl">
-            <h1 className="text-6xl font-black uppercase leading-[0.9] tracking-[-0.05em] text-white md:text-8xl lg:text-[8.8rem]">
+            <h1 className="text-6xl font-black uppercase leading-[0.9] tracking-[-0.05em] text-white md:text-8xl lg:text-[7.0rem]">
               Building Beyond Buildings.
             </h1>
 
@@ -275,8 +417,8 @@ const currentReview = customerReviews[reviewIndex];
                 <div
                   className={`absolute inset-0 bg-cover bg-center transition-all duration-500 ${
                     isConstruction
-                      ? "opacity-55"
-                      : "opacity-20 group-hover:scale-105 group-hover:opacity-45"
+                      ? "opacity-95"
+                      : "opacity-50 group-hover:scale-105 group-hover:opacity-95"
                   }`}
                   style={{ backgroundImage: `url(${item.image})` }}
                 />
@@ -306,8 +448,8 @@ const currentReview = customerReviews[reviewIndex];
                     <p
                       className={`mb-10 max-w-sm text-base leading-7 ${
                         isConstruction
-                          ? "text-neutral-700"
-                          : "translate-y-4 text-white/85 opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:text-neutral-800 group-hover:opacity-100"
+                          ? "text-neutral-100"
+                          : "translate-y-4 text-white/85 opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:text-neutral-100 group-hover:opacity-100"
                       }`}
                     >
                       {item.text}
@@ -344,9 +486,9 @@ const currentReview = customerReviews[reviewIndex];
         </div>
       </section>
 
-      {/* SELECTED PROJECTS */}
-      <section className="overflow-hidden bg-black px-6 py-28 text-white md:px-10 md:py-36">
-        <div className="mx-auto max-w-[1500px]">
+      {/* SELECTED PROJECTS — CONTINUOUS 8-PROJECT CAROUSEL */}
+      <section className="overflow-hidden bg-black px-4 py-28 text-white md:px-6 md:py-36">
+        <div className="mx-auto max-w-[1800px]">
           <div className="flex items-end justify-between gap-10">
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.35em] text-[#b21b24]">
@@ -354,7 +496,7 @@ const currentReview = customerReviews[reviewIndex];
               </p>
 
               <h2 className="mt-5 text-5xl font-light tracking-[-0.05em] md:text-7xl">
-                Built with purpose.
+                BUILT WITH PURPOSE.
               </h2>
             </div>
 
@@ -366,81 +508,62 @@ const currentReview = customerReviews[reviewIndex];
             </Link>
           </div>
 
-          <div className="mt-16 grid gap-6 md:grid-cols-3">
-            {visibleProjects.map((project, index) => (
-              <Link
-                key={`${project.slug}-${index}`}
-                href={`/projects/${project.slug}`}
-                className="group block"
-              >
-                <div className="relative h-[340px] overflow-hidden bg-neutral-900 md:h-[400px]">
-                  <Image
-                    src={project.images[0]}
-                    alt={project.name}
-                    fill
-                    className="object-cover brightness-[0.55] saturate-[0.7] transition-all duration-700 ease-out group-hover:scale-[1.04] group-hover:brightness-100 group-hover:saturate-100"
-                  />
-
-                  <div className="absolute inset-0 bg-black/15 transition duration-500 group-hover:bg-black/0" />
-
-                  <div className="absolute bottom-6 left-6 translate-y-3 text-xs font-bold uppercase tracking-[0.22em] text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                    View Project
-                  </div>
-
-                  <div className="absolute bottom-0 right-0 flex h-16 w-16 translate-y-full items-center justify-center bg-[#8b0f16] text-2xl text-white transition-all duration-300 group-hover:translate-y-0">
-                    ↗
-                  </div>
-                </div>
-
-                <div className="pt-6">
-                  {project.market && (
-                    <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#b21b24]">
-                      {project.market}
-                    </p>
-                  )}
-
-                  <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-[-0.025em] text-white transition-colors duration-300 group-hover:text-[#b21b24] md:text-3xl">
-                    {project.name}
-                  </h3>
-
-                  {project.location && (
-                    <p className="mt-3 text-sm text-white/45">
-                      {project.location}
-                    </p>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          <div className="mt-16 flex items-center justify-center gap-8">
-            <button
-              type="button"
-              onClick={previousProjects}
-              aria-label="Previous projects"
-              className="group/arrow flex h-16 w-16 items-center justify-center border border-white/30 text-3xl text-white transition-all duration-300 hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+          <div className="mt-16 overflow-hidden">
+            <div
+              className={`flex [--per-view:1] sm:[--per-view:2] lg:[--per-view:4] ${
+                animateProjects
+                  ? "transition-transform duration-[1500ms] ease-in-out"
+                  : "transition-none"
+              }`}
+              style={{
+                transform: `translateX(calc(-${projectIndex} * 100% / var(--per-view)))`,
+              }}
+              onTransitionEnd={(event) => {
+                if (event.target !== event.currentTarget) return;
+                if (projectIndex >= 8) {
+                  setAnimateProjects(false);
+                  setProjectIndex(0);
+                }
+              }}
             >
-              <span className="transition-transform duration-300 group-hover/arrow:-translate-x-1">
-                ←
-              </span>
-            </button>
-
-            <p className="min-w-[75px] text-center text-xs font-bold tracking-[0.2em] text-white/40">
-              {String(Math.floor(projectIndex / 3) + 1).padStart(2, "0")}
-              {" / "}
-              {String(Math.ceil(selectedProjects.length / 3)).padStart(2, "0")}
-            </p>
-
-            <button
-              type="button"
-              onClick={nextProjects}
-              aria-label="Next projects"
-              className="group/arrow flex h-16 w-16 items-center justify-center border border-white/30 text-3xl text-white transition-all duration-300 hover:border-[#8b0f16] hover:bg-[#8b0f16]"
-            >
-              <span className="transition-transform duration-300 group-hover/arrow:translate-x-1">
-                →
-              </span>
-            </button>
+              {carouselProjects.map((project, index) => (
+                <Link
+                  key={`${project.slug}-${index}`}
+                  href={`/projects/${project.slug}`}
+                  className="group block w-full shrink-0 px-2 sm:w-1/2 lg:w-1/4"
+                >
+                  <div className="relative h-[340px] overflow-hidden bg-neutral-900 md:h-[400px]">
+                    <Image
+                      src={project.images[0]}
+                      alt={project.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover brightness-[0.55] saturate-[0.7] transition-all duration-700 ease-out group-hover:scale-[1.04] group-hover:brightness-100 group-hover:saturate-100"
+                    />
+                    <div className="absolute inset-0 bg-black/15 transition duration-500 group-hover:bg-black/0" />
+                    <div className="absolute bottom-6 left-6 translate-y-3 text-xs font-bold uppercase tracking-[0.22em] text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                      View Project
+                    </div>
+                    <div className="absolute bottom-0 right-0 flex h-16 w-16 translate-y-full items-center justify-center bg-[#8b0f16] text-2xl text-white transition-all duration-300 group-hover:translate-y-0">
+                      ↗
+                    </div>
+                  </div>
+                  <div className="pt-6">
+                    {project.market && (
+                      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#b21b24]">
+                        {project.market}
+                      </p>
+                    )}
+                    <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-[-0.025em] text-white transition-colors duration-300 group-hover:text-[#b21b24] md:text-3xl">
+                      {project.name}
+                    </h3>
+                    {project.location && (
+                      <p className="mt-3 text-sm text-white/45">{project.location}</p>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
 
           <div className="mt-10 text-center md:hidden">
@@ -454,131 +577,149 @@ const currentReview = customerReviews[reviewIndex];
         </div>
       </section>
 
-      {/* CONSTRUCTION SERVICES */}
-      <section className="bg-white px-6 py-24 md:px-10 md:py-32">
-        <div className="mx-auto max-w-[1500px]">
 
-          <div className="mb-20 max-w-4xl md:mb-28">
-            <p className="text-sm font-bold uppercase tracking-[0.35em] text-[#8b0f16]">
-              Construction Services
-            </p>
 
-            <h2 className="mt-5 text-5xl font-light leading-[1.05] tracking-[-0.05em] md:text-7xl">
-              Built around the needs of the project.
-            </h2>
+{/* CONSTRUCTION SERVICES */}
+<section className="bg-white px-5 pt-20 pb-4 md:px-12 md:pt-24 md:pb-6">
+  <div className="w-full">
 
-            <p className="mt-7 max-w-2xl text-lg leading-8 text-neutral-600">
-              Every project requires a different approach. Our construction
-              services allow us to adapt our involvement, resources, and
-              expertise to the needs of each owner and project.
-            </p>
+    {/* SECTION INTRO */}
+    <div className="mb-14 max-w-4xl md:mb-16">
+      <p className="text-sm font-bold uppercase tracking-[0.35em] text-[#8b0f16]">
+        Construction Services
+      </p>
+
+      <h2 className="mt-5 text-5xl font-light leading-[1.05] tracking-[-0.05em] md:text-7xl">
+        Built around the needs of the project.
+      </h2>
+
+      <p className="mt-7 max-w-2xl text-lg leading-8 text-neutral-600">
+        Every project requires a different approach. Our construction
+        services allow us to adapt our involvement, resources, and
+        expertise to the needs of each owner and project.
+      </p>
+    </div>
+
+    {/* SERVICES */}
+    <div>
+      {constructionServices.map((service, index) => {
+        const imageLeft = index % 2 === 0;
+        const isLast = index === constructionServices.length - 1;
+
+        return (
+          <div
+            key={service.title}
+            className={`grid items-center gap-8 border-t border-neutral-200 lg:grid-cols-2 lg:gap-14 ${
+              isLast
+                ? "pt-12 pb-3 lg:pt-14 lg:pb-4"
+                : "py-12 lg:py-14"
+            }`}
+          >
+            {/* SERVICE IMAGE */}
+            <div
+              className={`group relative aspect-[16/10] w-full overflow-hidden bg-neutral-100 lg:max-w-[650px] ${
+                imageLeft
+                  ? "lg:order-1"
+                  : "lg:order-2 lg:ml-auto"
+              }`}
+            >
+              <Image
+                src={service.image}
+                alt={service.title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 650px"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+              />
+
+              <div className="absolute bottom-0 left-0 flex h-14 w-16 items-center justify-center bg-[#8b0f16] text-sm font-bold tracking-[0.2em] text-white">
+                {service.number}
+              </div>
+            </div>
+
+            {/* SERVICE CONTENT */}
+            <div
+              className={`max-w-xl ${
+                imageLeft
+                  ? "lg:order-2"
+                  : "lg:order-1 lg:ml-auto"
+              }`}
+            >
+              <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#8b0f16]">
+                {service.number}
+              </p>
+
+              <h3 className="mt-4 text-4xl font-light tracking-[-0.045em] md:text-5xl">
+                {service.title}
+              </h3>
+
+              <p className="mt-4 text-xl font-medium leading-8 text-neutral-800">
+                {service.tagline}
+              </p>
+
+              <p className="mt-4 text-base leading-7 text-neutral-600 md:text-lg md:leading-8">
+                {service.description}
+              </p>
+            </div>
           </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
 
-          <div>
-            {constructionServices.map((service, index) => {
-              const imageLeft = index % 2 === 0;
 
-              return (
-                <div
-                  key={service.title}
-                  className="grid items-center gap-12 border-t border-neutral-200 py-16 lg:grid-cols-2 lg:gap-24 lg:py-24"
-                >
-                  <div
-                    className={`group relative aspect-[4/3] overflow-hidden bg-neutral-100 ${
-                      imageLeft ? "lg:order-1" : "lg:order-2"
-                    }`}
-                  >
-                    <Image
-                      src={service.image}
-                      alt={service.title}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 750px"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-                    />
+{/* CUSTOMER REVIEWS */}
+<section className="bg-neutral-100 px-5 pt-10 pb-24 text-neutral-950 md:px-12 md:pt-12 md:pb-32">
+  <div className="w-full">
 
-                    <div className="absolute bottom-0 left-0 flex h-16 w-20 items-center justify-center bg-[#8b0f16] text-sm font-bold tracking-[0.2em] text-white">
-                      {service.number}
-                    </div>
-                  </div>
+    {/* SHORT RED DIVIDER */}
+    <div className="mb-12 h-[3px] w-20 bg-[#8b0f16]" />
 
-                  <div
-                    className={`max-w-xl ${
-                      imageLeft ? "lg:order-2" : "lg:order-1 lg:ml-auto"
-                    }`}
-                  >
-                    <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#8b0f16]">
-                      {service.number}
-                    </p>
+    <div className="grid gap-12 lg:grid-cols-[0.38fr_1fr] lg:gap-20">
 
-                    <h3 className="mt-5 text-4xl font-light tracking-[-0.045em] md:text-5xl">
-                      {service.title}
-                    </h3>
-
-                    <p className="mt-5 text-xl font-medium leading-8 text-neutral-800">
-                      {service.tagline}
-                    </p>
-
-                    <p className="mt-6 text-base leading-8 text-neutral-600 md:text-lg">
-                      {service.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* CUSTOMER REVIEWS */}
-<section className="bg-[#111111] px-6 py-24 text-white md:px-10 md:py-32">
-  <div className="mx-auto max-w-[1500px]">
-
-    <div className="grid gap-16 lg:grid-cols-[0.35fr_1fr] lg:gap-24">
-
-      {/* LABEL */}
+      {/* LEFT COLUMN */}
       <div>
-        <p className="text-sm font-bold uppercase tracking-[0.35em] text-[#b21b24]">
+        <p className="text-2xl font-bold uppercase tracking-[0.15em] text-[#b21b24] md:text-3xl">
           What Our Clients Say
         </p>
 
-        <p className="mt-6 max-w-xs text-base leading-7 text-white/45">
-          Relationships built through projects and partnerships across the
-          communities we serve.
-        </p>
+        {/* IMAGE */}
+        <div className="relative mt-10 aspect-[4/3] w-full max-w-[420px] overflow-hidden bg-neutral-100">
+          <Image
+            src="/images/construction/project-management.jpg"
+            alt="Huff Construction project"
+            fill
+            sizes="(max-width: 1024px) 100vw, 420px"
+            className="object-cover transition-transform duration-700 ease-out hover:scale-[1.025]"
+          />
+        </div>
       </div>
 
-      {/* REVIEW */}
+      {/* RIGHT COLUMN - REVIEW */}
       <div>
         <span className="block text-7xl font-light leading-none text-[#8b0f16]">
           “
         </span>
 
-        <blockquote className="-mt-3 max-w-4xl text-xl font-light leading-[1.6] tracking-[-0.02em] text-white md:text-2xl lg:text-3xl">
-  {currentReview.quote}
-</blockquote>
+        <blockquote className="-mt-3 max-w-4xl text-xl font-light leading-[1.6] tracking-[-0.02em] text-neutral-700 md:text-2xl lg:text-3xl">
+          {currentReview.quote}
+        </blockquote>
 
-        <div className="mt-5 border-t border-white/15 pt-4">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-white">
+        {/* CLIENT INFORMATION */}
+        <div className="mt-8 border-t border-neutral-200 pt-5">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-neutral-950">
             {currentReview.name}
           </p>
 
-          <p className="mt-2 text-sm text-white/45">
+          <p className="mt-2 text-sm text-neutral-500">
             {currentReview.company}
           </p>
         </div>
 
-        {/* CONTROLS */}
-        <div className="mt-12 flex items-center gap-6">
-          <button
-            type="button"
-            onClick={previousReview}
-            aria-label="Previous review"
-            className="flex h-14 w-14 items-center justify-center border border-white/25 text-2xl transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
-          >
-            ←
-          </button>
+        {/* NEXT REVIEW */}
+        <div className="mt-10 flex items-center justify-end gap-8">
 
-          <p className="min-w-[70px] text-center text-xs font-bold tracking-[0.2em] text-white/40">
+          <p className="text-xs font-bold tracking-[0.2em] text-neutral-400">
             {String(reviewIndex + 1).padStart(2, "0")}
             {" / "}
             {String(customerReviews.length).padStart(2, "0")}
@@ -588,10 +729,13 @@ const currentReview = customerReviews[reviewIndex];
             type="button"
             onClick={nextReview}
             aria-label="Next review"
-            className="flex h-14 w-14 items-center justify-center border border-white/25 text-2xl transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+            className="group flex h-20 w-24 items-center justify-center border border-neutral-300 text-5xl text-neutral-950 transition-all duration-300 hover:border-[#8b0f16] hover:bg-[#8b0f16] hover:text-white"
           >
-            →
+            <span className="transition-transform duration-300 group-hover:translate-x-2">
+              →
+            </span>
           </button>
+
         </div>
       </div>
 
@@ -599,49 +743,128 @@ const currentReview = customerReviews[reviewIndex];
   </div>
 </section>
 
-      {/* CTA */}
-      <section className="bg-[#111111] px-6 py-10 text-center text-white md:px-10">
-        <h2 className="mx-auto max-w-5xl text-5xl font-light leading-[1.08] tracking-[-0.05em] md:text-7xl">
-          Let&apos;s build what&apos;s next.
-        </h2>
 
-        <div className="mx-auto mt-14 flex max-w-6xl flex-wrap justify-center gap-5">
-          <Link
-            href="/contact"
-            className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
-          >
-            Start a Project
-          </Link>
+{/* CTA */}
+<section className="bg-[#111111] px-6 py-15 text-center text-white md:px-10">
+  <h2 className="mx-auto max-w-5xl text-5xl font-light leading-[1.08] tracking-[-0.05em] md:text-7xl">
+    Let&apos;s build what&apos;s next.
+  </h2>
 
-          <Link
-            href="/design"
-            className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
-          >
-            Explore Design
-          </Link>
+  <div className="mx-auto mt-14 flex max-w-6xl flex-wrap justify-center gap-5">
+    <Link
+      href="/contact"
+      className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+    >
+      Start a Project
+    </Link>
 
-          <Link
-            href="/develop"
-            className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
-          >
-            Development Planning
-          </Link>
+    <Link
+      href="/design"
+      className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+    >
+      Explore Design
+    </Link>
 
-          <Link
-            href="/projects"
-            className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
-          >
-            View Projects
-          </Link>
+    <Link
+      href="/develop"
+      className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+    >
+      Development Planning
+    </Link>
 
-          <Link
-            href="/contact"
-            className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
-          >
-            Contact Huff
-          </Link>
-        </div>
-      </section>
-    </main>
-  );
+    <Link
+      href="/projects"
+      className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+    >
+      View Projects
+    </Link>
+
+    <Link
+      href="/contact"
+      className="rounded-full border border-white/70 px-8 py-4 text-sm font-bold text-white transition hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+    >
+      Contact Huff
+    </Link>
+  </div>
+
+
+
+
+{/* SOCIAL MEDIA */}
+<div className="mt-14 flex flex-col items-center gap-5">
+  <p className="text-xs font-light uppercase tracking-[0.3em] text-white/50">
+    Follow Our Work
+  </p>
+
+  <div className="flex items-center justify-center gap-4">
+
+    {/* INSTAGRAM */}
+    <a
+      href="YOUR_INSTAGRAM_URL"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Huff Construction Instagram"
+      className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 text-white transition-all duration-300 hover:-translate-y-1 hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+    >
+      <svg
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="2" y="2" width="20" height="20" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="18" cy="6" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    </a>
+
+    {/* FACEBOOK */}
+    <a
+      href="https://www.facebook.com/huffconstructioninc/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Huff Construction Facebook"
+      className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 text-white transition-all duration-300 hover:-translate-y-1 hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+    >
+      <svg
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99A10 10 0 0 0 22 12Z" />
+      </svg>
+    </a>
+
+    {/* LINKEDIN */}
+    <a
+      href="https://www.linkedin.com/company/huff-construction-inc"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Huff Construction LinkedIn"
+      className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 text-white transition-all duration-300 hover:-translate-y-1 hover:border-[#8b0f16] hover:bg-[#8b0f16]"
+    >
+      <svg
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.75H4.98V9.2h2.95v9.55ZM6.45 7.9a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.3 10.85H15.8V14.1c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73H9.51V9.2h2.83v1.3h.04c.39-.75 1.36-1.55 2.79-1.55 2.98 0 3.58 1.96 3.58 4.5v5.3Z" />
+      </svg>
+    </a>
+
+  </div>
+</div>
+
+</section>
+</main>
+);
 }

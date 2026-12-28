@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Barlow } from "next/font/google";
 import "./globals.css";
+import { Saira_Semi_Condensed } from "next/font/google";
 
-const barlow = Barlow({
+const saira = Saira_Semi_Condensed({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600"],
+  weight: ["100", "300", "500"],
+  variable: "--font-saira",
   display: "swap",
 });
 
@@ -20,10 +21,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className={`${barlow.className} min-h-full flex flex-col`}>
-        {children}
-      </body>
-    </html>
+    <html lang="en">
+ <body className={`${saira.variable} font-sans`}>
+  {children}
+</body>
+</html>
   );
 }

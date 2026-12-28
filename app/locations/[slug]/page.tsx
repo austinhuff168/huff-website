@@ -35,7 +35,7 @@ const locations = {
     address2: "Norfolk, NE 68701",
     phone: "(402) 370-2274",
     phoneLink: "4023702274",
-    hero: "/images/huffoffices/norfolk",
+    hero: "/images/huffoffices/norfolk.jpg",
     description:
       "Huff Construction's Norfolk office serves clients throughout northeastern Nebraska and the surrounding region.",
   },

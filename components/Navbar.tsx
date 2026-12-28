@@ -46,7 +46,7 @@ export default function Navbar({
 
   return (
     <header
-      className={`fixed top-0 z-50 w-full transition-all duration-300 ${
+      className={`absolute top-0 left-0 z-50 w-full transition-all duration-300 ${
         solid ? "border-b border-neutral-200 bg-white shadow-sm" : ""
       }`}
     >
@@ -55,6 +55,7 @@ export default function Navbar({
 
 <a href="/" className="flex items-center">
   <Image
+    id="huff-header-logo"
     src="/images/logo.png"
     alt="Huff Construction"
     width={220}
@@ -64,26 +65,51 @@ export default function Navbar({
   />
 </a>
 
-        <nav
-          className={`hidden items-center gap-9 text-[11px] font-bold uppercase tracking-[0.22em] md:flex ${logoText}`}
+<nav
+  className={`hidden items-center gap-9 text-[11px] font-bold uppercase tracking-[0.22em] md:flex ${logoText}`}
+>
+  {/* CONSTRUCTION DROPDOWN */}
+  <div className="group relative">
+    <a
+      href="/"
+      className={`block ${navLinkClass("construction")}`}
+    >
+      Construction
+    </a>
+
+    <div className="invisible absolute left-0 top-full z-50 translate-y-2 pt-4 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+      <div className="min-w-[180px] border-t-2 border-[#8b0f16] bg-black py-2 shadow-xl">
+        <a
+          href="/concrete"
+          className="block px-5 py-3 text-white/70 transition hover:bg-white/10 hover:text-white"
         >
-          <a href="/" className={navLinkClass("construction")}>
-            Construction
-          </a>
+          Concrete
+        </a>
 
-          <a href="/design" className={navLinkClass("design")}>
-            Design
-          </a>
+        <a
+          href="/steel"
+          className="block px-5 py-3 text-white/70 transition hover:bg-white/10 hover:text-white"
+        >
+          Steel
+        </a>
+      </div>
+    </div>
+  </div>
 
-	  <a href="/develop" className={navLinkClass("develop")}>
-            Develop
-          </a>
+  <a href="/design" className={navLinkClass("design")}>
+    Architecture
+  </a>
 
-          <a href="/projects" className={navLinkClass("projects")}>
-            Projects
-          </a>
+  <a href="/develop" className={navLinkClass("develop")}>
+    Develop
+  </a>
 
-          {/* OUR TEAM DROPDOWN */}
+  <a href="/projects" className={navLinkClass("projects")}>
+    Projects
+  </a>
+
+
+                  {/* OUR TEAM DROPDOWN */}
 
           <div className="group relative">
             <button

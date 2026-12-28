@@ -5,8 +5,7 @@ import Navbar from "@/components/Navbar";
 import { projects } from "./data/projects";
 
 const stats = [
-  ["125+", "Projects Completed"],
-  ["3", "Regional Offices"],
+  ["500+", "Regional Offices"],
   ["50+", "Years of Experience"],
   ["5", "Integrated Services"],
 ];
