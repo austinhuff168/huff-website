@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Saira_Semi_Condensed } from "next/font/google";
+import { Montserrat } from "next/font/google";
 
-const saira = Saira_Semi_Condensed({
+
+const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["100", "300", "500"],
-  variable: "--font-saira",
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-montserrat",
   display: "swap",
 });
-
 export const metadata: Metadata = {
   title: "Huff Construction",
   description:
@@ -22,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
- <body className={`${saira.variable} font-sans`}>
+ <body className={`${montserrat.variable} antialiased`}>
   {children}
 </body>
 </html>
