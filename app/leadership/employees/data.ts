@@ -52,7 +52,7 @@ export const leaders = [
     name: "Chris Fettig",
     title: "Project Manager",
     office: "Aberdeen",
-    image: "/images/leadership/chrisf.jpg",
+    image: "/images/leadership/chrisfettig.jpg",
     bio: "Chris works with the team to estimate, bid, and manage projects, drawing from over two decades of hands-on experience in the field. A 2006 graduate of Central High School, he has been in construction for 22 years and joined Huff in 2019. Prior to his current role, he served as an on-site superintendent, bringing valuable field insight and leadership to every project he oversees.",
   },
   {
