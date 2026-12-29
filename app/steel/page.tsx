@@ -276,7 +276,7 @@ export default function SteelPage() {
 
             <div className="relative min-h-[380px] overflow-hidden md:col-span-7">
               <Image
-                src="/images/steel/steel-06.jpg"
+                src="/images/steel/steel-07.jpg"
                 alt="Huff steel building"
                 fill
                 className="object-cover transition duration-700 hover:scale-105"

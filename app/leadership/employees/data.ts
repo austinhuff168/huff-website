@@ -14,6 +14,13 @@ export const leaders = [
     bio: "Cory manages the construction activities of the company both on and off-site. He works directly with the customers, ensuring timely completion and satisfaction. He has been working in the construction industry since 1995.",
   },
   {
+name: "Dani Lundy",
+    title: "Chief Financal Officer",
+    office: "Aberdeen",
+    image: "/images/leadership/dani.jpg",
+    bio: "Dani manages and oversees all accounting functions for Huff and brings 15 years of experience across construction, retail, hospitality, agriculture, and other industries. She is a graduate of Northern State University and has served in roles ranging from bookkeeper to CFO. Dani holds several professional credentials, including Certified Management Accountant, Enrolled Agent, and Certified in Strategic Competitive Analysis.",
+  },
+  {
     name: "Scott Gillen",
     title: "Vice President, Concrete Division",
     office: "Aberdeen",
@@ -21,18 +28,18 @@ export const leaders = [
     bio: "Scott manages all aspects of the Concrete Division for Huff Construction. Scott graduated from SDSU in 1999 with a Construction Management Degree and has been in the construction industry since 1995.",
   },
   {
+  name: "Greg Zens",
+    title: "Vice President, Aberdeen Division",
+    office: "Aberdeen",
+    image: "/images/leadership/greg.jpg",
+    bio: "Greg works with the team to help estimate, bid and manage projects while offering in-house design abilities through drafting and modeling. He graduated in 2019 from South Dakota State University with a Bachelor of Fine Arts in Architecture and a minor in Construction Management.",
+  },
+  {
     name: "Chris Brockhouse",
     title: "Steel Building Sales | Project Manager",
     office: "Aberdeen",
     image: "/images/leadership/chris.jpg",
     bio: "Chris brings 18 years of sales and marketing experience to Steel Buildings and project management at Huff. He understands farming operations firsthand and works directly with ag producers to plan, price, and deliver steel buildings built around how they run their operation. A strategic planner by nature, Chris helps clients think a project all the way through before the first beam goes up.",
-  },
-  {
-    name: "Greg Zens",
-    title: "Project Manager | Draftsman",
-    office: "Aberdeen",
-    image: "/images/leadership/greg.jpg",
-    bio: "Greg works with the team to help estimate, bid and manage projects while offering in-house design abilities through drafting and modeling. He graduated in 2019 from South Dakota State University with a Bachelor of Fine Arts in Architecture and a minor in Construction Management.",
   },
   {
     name: "Matt Beaner",
@@ -57,21 +64,14 @@ export const leaders = [
   },
   {
     name: "Rachel Rieger",
-    title: "Finance & Administration Specialist",
+    title: "Controller",
     office: "Aberdeen",
     image: "/images/leadership/rachel.jpg",
     bio: "Rachel is responsible for overseeing office related duties, assisting project managers, and bookkeeping responsibilities. She received her Master's Degree from Northern State University in Business Administration and Leadership.",
   },
   {
-    name: "Dani Lundy",
-    title: "Finance & Administration Specialist",
-    office: "Aberdeen",
-    image: "/images/leadership/dani.jpg",
-    bio: "Dani manages and oversees all accounting functions for Huff and brings 15 years of experience across construction, retail, hospitality, agriculture, and other industries. She is a graduate of Northern State University and has served in roles ranging from bookkeeper to CFO. Dani holds several professional credentials, including Certified Management Accountant, Enrolled Agent, and Certified in Strategic Competitive Analysis.",
-  },
-  {
     name: "Nicole Jark",
-    title: "Finance & Administration Specialist",
+    title: "Office Cordinator",
     office: "Aberdeen",
     image: "/images/leadership/nicole.jpg",
     bio: "Nicole manages the day-to-day operations of Huff's Aberdeen headquarters, serving as the first point of contact for visitors and keeping the office running smoothly. She brings about three years of office management experience and a strong administrative background to the role.",
@@ -134,7 +134,7 @@ export const leaders = [
 
   {
     name: "Chris Daniels",
-    title: "Vice President, Norfolk Division",
+    title: "Vice President, Nebraska Division",
     office: "Norfolk",
     locationLead: true,
     image: "/images/leadership/daniels.jpg",
@@ -160,12 +160,5 @@ export const leaders = [
     office: "Norfolk",
     image: "/images/leadership/tim.jpg",
     bio: "Shawn manages construction activities of Huff Construction both on and off the job site. He works directly with customers, ensuring timely completion and satisfaction. Shawn has over 20 years in the construction industry in the general construction and electrical trades.",
-  },
-  {
-    name: "Eric Kavan",
-    title: "Project Manager",
-    office: "Norfolk",
-    image: "/images/leadership/eric.jpg",
-    bio: "Eric is a seasoned Project Manager with 8+ years in commercial construction. He brings strong coordination, clear communication, and a commitment to quality that keeps projects running smoothly from start to finish.",
-  },
+    },
 ];

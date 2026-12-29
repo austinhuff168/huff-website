@@ -220,7 +220,7 @@ export default function ConcretePage() {
       {/* CONCRETE 07 */}
       <div className="relative min-h-[440px] overflow-hidden md:col-span-12">
         <Image
-          src="/images/concrete/concrete-07.jpg"
+          src="/images/concrete/concrete-08.jpg"
           alt="Huff concrete project"
           fill
           className="object-cover transition duration-700 hover:scale-105"

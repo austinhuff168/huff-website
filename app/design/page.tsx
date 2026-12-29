@@ -321,40 +321,50 @@ export default function DesignPage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="border-t border-white/15 bg-black px-6 py-32 text-white md:px-10">
-        <div className="mx-auto max-w-[1400px] text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.35em] text-">
-            Huff Design
-          </p>
+     {/* AUSTIN CONTACT */}
+      <section className="px-6 py-24 md:px-10 md:py-32">
+        <div className="mx-auto grid max-w-[1500px] gap-14 md:grid-cols-[0.7fr_1.3fr] md:items-center">
+          <div className="relative min-h-[520px] overflow-hidden bg-neutral-200">
+            <Image
+              src="/images/leadership/austin.jpg"
+              alt="Austin Huff"
+              fill
+              className="object-cover"
+            />
+          </div>
 
-          <h2 className="mx-auto mt-6 max-w-4xl text-5xl font-light tracking-[-0.05em] text-white md:text-7xl">
-            Let&apos;s explore your project.
-          </h2>
+          <div className="md:pl-10">
+            <p className="text-sm font-bold uppercase tracking-[0.35em] text-[#8b0f16]">
+              Have an Idea?
+            </p>
 
- <p className="mx-auto mt-8 max-w-2xl text-lg leading-8 text-white/55">
-            Whether you have a defined project or an early idea, we can help
-            determine the right next step.
-</p>
+            <h2 className="mt-6 max-w-3xl text-5xl font-light leading-[1.03] tracking-[-0.045em] md:text-6xl">
+              Start the conversation before the drawings.
+            </h2>
 
-          <p className="mx-auto mt-8 max-w-2xl text-lg leading-8 text-[#b21b24]">
-            Creating Spaces with Purpose
-</p>
+            <p className="mt-8 max-w-2xl text-lg leading-8 text-neutral-600">
+              Early planning can answer some of the most important questions
+              before significant time and capital are committed. Bring us a
+              an idea or a business need and we&apos;ll help explore
+              what it could become.
+            </p>
 
-          <div className="mt-12 flex flex-wrap justify-center gap-5">
-            <Link
-              href="/contact"
-              className="rounded-full bg-[#8b0f16] px-8 py-4 text-sm font-bold text-white transition hover:bg-white hover:text-[#8b0f16]"
+            <div className="mt-10 border-l-2 border-[#8b0f16] pl-6">
+              <p className="text-xl font-bold uppercase tracking-[-0.02em]">
+                Austin Huff
+              </p>
+
+              <p className="mt-2 text-neutral-500">
+                Architect · Development Planning + Design
+              </p>
+            </div>
+
+            <a
+              href="mailto:austin@huffconstructioninc.com?subject=Development%20Opportunity"
+              className="mt-10 inline-block rounded-full bg-[#8b0f16] px-8 py-4 text-xs font-bold uppercase tracking-[0.22em] text-white transition hover:bg-[#a3131c]"
             >
-              Start a Conversation
-            </Link>
-
-            <Link
-              href="/projects"
-              className="rounded-full border border-white/40 px-8 py-4 text-sm font-bold text-white transition hover:border-white hover:bg-white hover:text-black"
-            >
-              View Our Work
-            </Link>
+              Discuss an Opportunity      
+     </a>
           </div>
         </div>
       </section>
