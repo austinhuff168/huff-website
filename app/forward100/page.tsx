@@ -1,3 +1,5 @@
+import OpportunityMap from "./components/OpportunityMap";
+import { opportunities } from "./data/opportunities";
 
 const metrics = [
   {
@@ -223,46 +225,14 @@ export default function Forward100Overview() {
         </div>
       </section>
 
-      {/* REGIONAL MAP PLACEHOLDER */}
-      <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
-        <div className="border-b border-neutral-100 p-6">
-          <h2 className="text-lg font-semibold">
-            Regional Opportunity Network
-          </h2>
-          <p className="mt-1 text-xs text-neutral-500">
-            Geographic intelligence across our regional markets
-          </p>
-        </div>
 
-        <div className="relative flex min-h-[350px] flex-col items-center justify-center overflow-hidden bg-[#191f26] p-8 text-center text-white">
-          <div
-            className="absolute inset-0 opacity-10"
-            style={{
-              backgroundImage:
-                "linear-gradient(#ffffff30 1px, transparent 1px), linear-gradient(90deg, #ffffff30 1px, transparent 1px)",
-              backgroundSize: "35px 35px",
-            }}
-          />
+{/* REGIONAL OPPORTUNITY MAP */}
 
-          <div className="relative">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-[#c47b90]">
-              Forward100 Intelligence
-            </p>
-
-            <h3 className="mt-4 text-2xl font-medium">
-              Connected Regional Markets
-            </h3>
-
-            <p className="mt-3 text-xs text-neutral-400">
-              Aberdeen · Sioux Falls · Norfolk
-            </p>
-
-            <p className="mt-8 text-xs text-neutral-500">
-              Interactive geographic map coming in the next phase.
-            </p>
-          </div>
-        </div>
-      </section>
+<OpportunityMap
+  opportunities={opportunities.filter(
+    (project) => project.status === "Active"
+  )}
+/>
 
       {/* PURSUIT PERFORMANCE */}
       <section className="rounded-xl border border-neutral-200 bg-white">
