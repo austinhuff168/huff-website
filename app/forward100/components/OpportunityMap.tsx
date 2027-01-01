@@ -9,14 +9,31 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Opportunity } from "../types/opportunity";
 
 import {
-  formatCurrency,
+  formatEstimatedValue,
   getPriorityScore,
   getPriorityLevel,
 } from "../types/opportunity";
 
-type Props = {
-  opportunities: Opportunity[];
+type MapPoint = {
+  latitude: number;
+  longitude: number;
+  precision: "stored" | "street" | "city";
 };
+type MappableOpportunity = Opportunity & { mapLocation?: MapPoint | null };
+
+type Props = { opportunities: MappableOpportunity[] };
+
+function getMapLocation(project: MappableOpportunity): MapPoint | null {
+  const point = project.mapLocation;
+  if (point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude)
+      && Math.abs(point.latitude) <= 90 && Math.abs(point.longitude) <= 180) return point;
+  if (project.latitude !== null && project.longitude !== null
+      && Number.isFinite(project.latitude) && Number.isFinite(project.longitude)
+      && Math.abs(project.latitude) <= 90 && Math.abs(project.longitude) <= 180) {
+    return { latitude: project.latitude, longitude: project.longitude, precision: "stored" };
+  }
+  return null;
+}
 
 const offices = [
   {
@@ -44,7 +61,7 @@ const statusColors: Record<string, string> = {
 };
 
 function getMarkerColor(project: Opportunity) {
-  if (project.status !== "Active") {
+  if (project.status !== "Active" && project.status !== "Pursuing") {
     return statusColors[project.status] || "#9ca3af";
   }
 
@@ -93,13 +110,8 @@ export default function OpportunityMap({
   const [showProjects, setShowProjects] = useState(true);
   const [mapError, setMapError] = useState(false);
 
-  const mappedProjects = opportunities.filter(
-    (project) =>
-      project.latitude !== null &&
-      project.longitude !== null &&
-      Number.isFinite(project.latitude) &&
-      Number.isFinite(project.longitude)
-  );
+  const mappedProjects = opportunities.filter((project) => getMapLocation(project) !== null);
+  const approximateCount = mappedProjects.filter((project) => getMapLocation(project)?.precision === "city").length;
 
  // INITIALIZE MAP
 
@@ -198,7 +210,9 @@ useEffect(() => {
     offices.forEach((office) => {
       const element = document.createElement("div");
 
-      element.style.position = "relative";
+      element.style.position = "absolute";
+element.style.top = "0";
+element.style.left = "0";
       element.style.width = "24px";
       element.style.height = "24px";
       element.style.cursor = "pointer";
@@ -329,19 +343,10 @@ useEffect(() => {
     const activePopups: maplibregl.Popup[] = [];
 
     opportunities.forEach((project) => {
-      if (
-        project.latitude === null ||
-        project.longitude === null ||
-        !Number.isFinite(project.latitude) ||
-        !Number.isFinite(project.longitude)
-      ) {
-        return;
-      }
-
-      const coordinates: [number, number] = [
-        project.longitude,
-        project.latitude,
-      ];
+      const location = getMapLocation(project);
+      if (!location) return;
+      const approximate = location.precision === "city";
+      const coordinates: [number, number] = [location.longitude, location.latitude];
 
       const score = getPriorityScore(project);
       const priority = getPriorityLevel(score);
@@ -355,13 +360,13 @@ useEffect(() => {
 
       element.setAttribute(
         "aria-label",
-        `View ${project.name}`
+        `View ${project.name}${approximate ? " (approximate city location)" : ""}`
       );
 
       element.style.width = `${size}px`;
       element.style.height = `${size}px`;
       element.style.background = color;
-      element.style.border = "2px solid white";
+      element.style.border = approximate ? "2px dashed white" : "2px solid white";
       element.style.borderRadius = "50%";
       element.style.cursor = "pointer";
       element.style.boxShadow = `0 0 12px ${color}70`;
@@ -409,6 +414,12 @@ useEffect(() => {
             · ${escapeHTML(project.office)}
           </div>
 
+          ${approximate ? '<div style="font-size:11px;font-weight:700;color:#8b5d16;margin-top:8px;">Approximate location — ' +
+            (project.address.trim() ? 'street address not matched' : 'address TBD') +
+            '</div>' : project.address.trim() ? '<div style="font-size:11px;color:#737373;margin-top:5px;">' +
+            escapeHTML(project.address) + '</div>' : ''}
+
+
           <div style="
             display:grid;
             grid-template-columns:1fr 1fr;
@@ -432,7 +443,7 @@ useEffect(() => {
                 margin-top:5px;
               ">
                 ${escapeHTML(
-                  formatCurrency(project.estimatedValue)
+                  formatEstimatedValue(project)
                 )}
               </div>
             </div>
@@ -591,10 +602,8 @@ useEffect(() => {
     const bounds = new maplibregl.LngLatBounds();
 
     mappedProjects.forEach((project) => {
-      bounds.extend([
-        project.longitude!,
-        project.latitude!,
-      ]);
+      const location = getMapLocation(project);
+      if (location) bounds.extend([location.longitude, location.latitude]);
     });
 
     map.current.fitBounds(bounds, {
@@ -617,10 +626,7 @@ useEffect(() => {
           </h2>
 
           <p className="mt-1 text-xs text-neutral-500">
-            {mappedProjects.length} mapped opportunities
-            {" · "}
-            {opportunities.length - mappedProjects.length}
-            {" without coordinates"}
+            {mappedProjects.length} mapped opportunities{" · "}{approximateCount} city-level{" · "}{opportunities.length - mappedProjects.length} unmapped
           </p>
         </div>
 
@@ -771,7 +777,7 @@ useEffect(() => {
         </span>
 
         <span>
-          Marker size represents estimated project value.
+          Marker size represents estimated project value. Dashed ring = approximate city location.
         </span>
 
       </div>

@@ -28,6 +28,7 @@ export type DeliveryMethod =
 
 export type PursuitStatus =
   | "Active"
+  | "Pursuing"
   | "Awarded"
   | "Disregarded"
   | "Unsuccessful"
@@ -104,6 +105,14 @@ export interface FollowUp {
   completed: boolean;
 }
 
+export interface FinancialEstimate {
+  kind: "reported" | "ai-estimate" | "manual" | "unclassified";
+  low: number | null;
+  high: number | null;
+  rationale: string;
+  sourceUrl: string | null;
+}
+
 export interface Opportunity {
   id: string;
   slug: string;
@@ -132,6 +141,7 @@ export interface Opportunity {
 
   // Financial information
   estimatedValue: number | null;
+  financialEstimate?: FinancialEstimate | null;
   awardedValue: number | null;
   estimatedDesignFee: number | null;
   squareFootage: number | null;
@@ -229,4 +239,27 @@ export function formatCurrency(
   }
 
   return `$${value.toLocaleString("en-US")}`;
+}
+
+
+// Make the distinction between published budgets and AI planning estimates visible.
+export function formatEstimatedValue(project: Opportunity): string {
+  if (project.estimatedValue === null) return "Estimate pending";
+  const amount = formatCurrency(project.estimatedValue);
+  switch (project.financialEstimate?.kind) {
+    case "ai-estimate": return "~" + amount + " (AI est.)";
+    case "reported": return amount + " (published)";
+    case "manual": return amount + " (manual)";
+    default: return amount + " (source unclassified)";
+  }
+}
+
+export function getFinancialEstimateLabel(project: Opportunity): string {
+  if (project.estimatedValue === null) return "Cost assessment pending.";
+  switch (project.financialEstimate?.kind) {
+    case "ai-estimate": return "AI-generated financial estimate — no confirmed published construction budget identified. Not an owner-approved budget or a bid.";
+    case "reported": return "Published construction budget or estimate — verify scope and approval status against the cited source.";
+    case "manual": return "Manually entered construction estimate.";
+    default: return "Existing construction estimate — source not classified.";
+  }
 }

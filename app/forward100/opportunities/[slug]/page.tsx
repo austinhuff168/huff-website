@@ -1,16 +1,24 @@
-
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { opportunities } from "../../data/opportunities";
+import { notFound, redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createClient } from "../../../../lib/supabase/server";
+import { loadOpportunities } from "../../data/loadOpportunities";
+import { loadPursuitDecisions } from "../../data/loadPursuitDecisions";
+
 import {
   formatCurrency,
+  formatEstimatedValue,
+  getFinancialEstimateLabel,
   getPriorityScore,
   getPriorityLevel,
   getWeightedValue,
 } from "../../types/opportunity";
 
+export const dynamic = "force-dynamic";
+
 type Props = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ pursuit?: string }>;
 };
 
 function Section({
@@ -61,10 +69,27 @@ function Detail({
   );
 }
 
+function decisionLabel(status: string) {
+  return status === "Disregarded" ? "Passed" : status;
+}
+
+
+const decisionOptions = [
+  { status: "Pursuing", label: "Pursuing", color: "border-[#792b40]/30 bg-[#792b40]/10 text-[#792b40]" },
+  { status: "Active", label: "Return to Active Pipeline", color: "border-blue-200 bg-blue-50 text-blue-700" },
+  { status: "Awarded", label: "Award Project", color: "border-emerald-200 bg-emerald-50 text-emerald-700" },
+  { status: "Disregarded", label: "Pass on Opportunity", color: "border-neutral-200 bg-neutral-50 text-neutral-600" },
+  { status: "Unsuccessful", label: "Unsuccessful Pursuit", color: "border-red-200 bg-red-50 text-red-700" },
+  { status: "On Hold", label: "Place On Hold", color: "border-amber-200 bg-amber-50 text-amber-700" },
+];
+
 export default async function OpportunityProfile({
   params,
+  searchParams,
 }: Props) {
   const { slug } = await params;
+  const { pursuit } = await searchParams;
+  const opportunities = await loadOpportunities();
 
   const project = opportunities.find(
     (p) => p.slug === slug
@@ -72,6 +97,73 @@ export default async function OpportunityProfile({
 
   if (!project) {
     notFound();
+  }
+
+  const { canDecide } = await loadPursuitDecisions(project.id);
+  const projectId = project.id;
+  const currentStatus = project.status;
+  const profilePath = `/forward100/opportunities/${encodeURIComponent(project.slug)}`;
+
+  async function saveDecision(formData: FormData) {
+    "use server";
+
+    const submitted = formData.get("decision");
+    const read = (key: string) => {
+      const value = formData.get(key);
+      return typeof value === "string" ? value.trim() : "";
+    };
+
+    const selected = typeof submitted === "string" ? submitted : "";
+    const reason = read("reason");
+    const notes = read("notes");
+    const competitor = selected === "Unsuccessful" ? read("successfulCompetitor") : "";
+    const rawValue = selected === "Awarded" ? read("awardedValue") : "";
+    const value = rawValue ? Number(rawValue) : null;
+
+    if (
+      !["Active", "Pursuing", "Awarded", "Disregarded", "Unsuccessful", "On Hold"].includes(selected) ||
+      selected === currentStatus ||
+      reason.length > 2000 ||
+      notes.length > 4000 ||
+      competitor.length > 300 ||
+      (rawValue !== "" &&
+        (!/^\d{1,12}(\.\d{1,2})?$/.test(rawValue) ||
+          value === null || !Number.isFinite(value) || value < 0 ||
+          value > 999999999999.99))
+    ) {
+      redirect(`${profilePath}?pursuit=invalid`);
+    }
+
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+    if (authError || !user) redirect("/forward100-login");
+
+    const { error } = await supabase.rpc("forward100_record_pursuit_decision", {
+      p_opportunity_id: projectId,
+      p_expected_status: currentStatus,
+      p_decision: selected,
+      p_reason: reason,
+      p_notes: notes,
+      p_awarded_value: value,
+      p_successful_competitor: competitor,
+    });
+
+    if (error) {
+      console.error("Forward100 pursuit decision:", error.code, error.message);
+      const result =
+        error.code === "42501" ? "denied" :
+        error.code === "40001" ? "stale" :
+        error.code === "22023" ? "invalid" : "error";
+      redirect(`${profilePath}?pursuit=${result}`);
+    }
+
+    revalidatePath("/forward100");
+    revalidatePath("/forward100/opportunities");
+    revalidatePath("/forward100/history");
+    revalidatePath("/forward100/markets");
+    revalidatePath(profilePath);
+    redirect(`${profilePath}?pursuit=${selected === "Active" ? "reactivated" : "saved"}`);
   }
 
   const score = getPriorityScore(project);
@@ -138,6 +230,14 @@ export default async function OpportunityProfile({
         </span>
       </div>
 
+      {canDecide && (
+        <div className="flex justify-end">
+          <Link href={`${profilePath}/edit`} className="rounded-md bg-[#792b40] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#602033]">
+            Edit Project
+          </Link>
+        </div>
+      )}
+      
       {/* PROJECT HEADER */}
 
       <section className="relative overflow-hidden rounded-xl bg-[#191919] p-7 text-white md:p-10">
@@ -155,11 +255,11 @@ export default async function OpportunityProfile({
 
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-[10px] uppercase tracking-[0.25em] text-[#c47b90]">
-              {project.id}
+              {project.recordCode || project.id}
             </span>
 
             <span className="rounded-full bg-white/10 px-3 py-1 text-[10px]">
-              {project.status}
+              {decisionLabel(project.status)}
             </span>
 
             <span className="rounded-full bg-white/10 px-3 py-1 text-[10px]">
@@ -187,7 +287,7 @@ export default async function OpportunityProfile({
               </p>
 
               <p className="mt-3 text-3xl font-semibold">
-                {formatCurrency(project.estimatedValue)}
+                {formatEstimatedValue(project)}
               </p>
             </div>
 
@@ -228,30 +328,6 @@ export default async function OpportunityProfile({
         </div>
       </section>
 
-      {/* PROJECT NAVIGATION */}
-
-      <div className="flex flex-wrap gap-2 rounded-lg border border-neutral-200 bg-white p-2">
-
-        {[
-          ["Overview", "#overview"],
-          ["Intelligence", "#intelligence"],
-          ["Relationships", "#relationships"],
-          ["Strategy", "#strategy"],
-          ["Follow-ups", "#followups"],
-          ["Sources", "#sources"],
-          ["Activity", "#activity"],
-        ].map(([label, href]) => (
-          <a
-            key={label}
-            href={href}
-            className="rounded-md px-4 py-2.5 text-xs font-medium text-neutral-500 hover:bg-neutral-100 hover:text-[#792b40]"
-          >
-            {label}
-          </a>
-        ))}
-
-      </div>
-
       {/* MAIN CONTENT */}
 
       <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -264,7 +340,7 @@ export default async function OpportunityProfile({
 
             <Section
               title="Project Overview"
-              subtitle="Scope and opportunity information"
+              subtitle="Scope, location, financials and schedule"
             >
 
               <p className="text-sm leading-7 text-neutral-600">
@@ -314,6 +390,72 @@ export default async function OpportunityProfile({
                 </div>
               </div>
 
+              <div className="mt-6 border-t border-neutral-100 pt-5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                  Location
+                </h3>
+                <div className="mt-2 grid gap-x-8 md:grid-cols-2">
+                  <div>
+                    <Detail
+                      label="City / State"
+                      value={[project.city, project.state].filter(Boolean).join(", ")}
+                    />
+                    <Detail label="Address" value={project.address} />
+                  </div>
+                  <div>
+                    <Detail label="Regional Office" value={project.office} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-8 border-t border-neutral-100 pt-5 md:grid-cols-2">
+                <div>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    Financials
+                  </h3>
+                  <Detail label="Estimated Value" value={formatEstimatedValue(project)} />
+                  <div className="my-3 rounded-md bg-neutral-50 p-3 text-xs leading-relaxed text-neutral-600">
+                    <p className="font-medium">{getFinancialEstimateLabel(project)}</p>
+                    {project.financialEstimate?.kind === "ai-estimate" &&
+                      project.financialEstimate.low !== null &&
+                      project.financialEstimate.high !== null && (
+                        <p className="mt-2">
+                          Planning range: {formatCurrency(project.financialEstimate.low)} – {formatCurrency(project.financialEstimate.high)}
+                        </p>
+                    )}
+                    {project.financialEstimate?.rationale && (
+                      <p className="mt-2">{project.financialEstimate.rationale}</p>
+                    )}
+                    {project.financialEstimate?.sourceUrl && (
+                      <a className="mt-2 inline-block font-semibold text-[#792b40] underline"
+                        href={project.financialEstimate.sourceUrl} target="_blank" rel="noopener noreferrer">
+                        View published budget source
+                      </a>
+                    )}
+                  </div>
+                  <Detail label="Estimated Design Fee" value={formatCurrency(project.estimatedDesignFee)} />
+                  <Detail
+                    label="Win Probability"
+                    value={project.winProbability === null ? null : `${project.winProbability}%`}
+                  />
+                  <Detail label="Weighted Value" value={formatCurrency(getWeightedValue(project))} />
+                  <Detail label="Awarded Value" value={formatCurrency(project.awardedValue)} />
+                </div>
+
+                <div>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    Timeline
+                  </h3>
+                  <Detail label="Pipeline Year" value={project.year} />
+                  <Detail label="Anticipated Award Year" value={project.anticipatedAwardYear} />
+                  <Detail label="Construction Year" value={project.anticipatedConstructionYear} />
+                  <Detail label="Bid Date" value={project.anticipatedBidDate} />
+                  <Detail label="Construction Start" value={project.anticipatedStartDate} />
+                  <Detail label="Next Follow-up" value={project.nextFollowUp} />
+                </div>
+              </div>
+
+
             </Section>
           </div>
 
@@ -336,7 +478,31 @@ export default async function OpportunityProfile({
                   {project.aiSummary ||
                     "Automated research has not yet been completed for this opportunity."}
                 </p>
+{/* SUPPORTING DOCUMENT LINKS */}
 
+{project.sources.length > 0 && (
+  <div className="mt-6 border-t border-white/10 pt-5">
+
+    <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+      Supporting Documents & Sources
+    </p>
+
+    <div className="mt-3 space-y-3">
+      {project.sources.map((source) => (
+        <a
+          key={source.id}
+          href={source.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block text-xs font-medium text-[#c47b90] hover:underline"
+        >
+          {source.title} ↗
+        </a>
+      ))}
+    </div>
+
+  </div>
+)}
                 <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
 
                   <div>
@@ -508,184 +674,6 @@ export default async function OpportunityProfile({
             </Section>
           </div>
 
-          {/* CLIENT RELATIONSHIPS */}
-
-          <div id="relationships" className="scroll-mt-8">
-
-            <Section
-              title="Client Relationships"
-              subtitle="Owners, developers and decision-makers"
-            >
-
-              {project.contacts.length === 0 ? (
-                <div className="py-8 text-center">
-
-                  <p className="text-sm text-neutral-500">
-                    No contacts recorded
-                  </p>
-
-                  <p className="mt-2 text-xs text-neutral-400">
-                    Contacts can be identified through research
-                    or added by leadership.
-                  </p>
-
-                </div>
-              ) : (
-                <div className="grid gap-4 md:grid-cols-2">
-
-                  {project.contacts.map((contact) => (
-                    <div
-                      key={contact.id}
-                      className="rounded-lg border border-neutral-200 p-5"
-                    >
-
-                      <h3 className="text-sm font-semibold">
-                        {contact.name}
-                      </h3>
-
-                      <p className="mt-1 text-xs text-neutral-500">
-                        {contact.role}
-                      </p>
-
-                      <p className="mt-1 text-xs text-neutral-400">
-                        {contact.organization}
-                      </p>
-
-                      <div className="mt-4 space-y-2 text-xs">
-
-                        {contact.email && (
-                          <a
-                            href={`mailto:${contact.email}`}
-                            className="block text-[#792b40]"
-                          >
-                            {contact.email}
-                          </a>
-                        )}
-
-                        {contact.phone && (
-                          <a
-                            href={`tel:${contact.phone}`}
-                            className="block"
-                          >
-                            {contact.phone}
-                          </a>
-                        )}
-
-                      </div>
-                    </div>
-                  ))}
-
-                </div>
-              )}
-
-            </Section>
-          </div>
-
-          {/* FOLLOW-UPS */}
-
-          <div id="followups" className="scroll-mt-8">
-
-            <Section
-              title="Follow-ups & Actions"
-              subtitle="Assigned responsibilities and deadlines"
-            >
-
-              {project.followUps.length === 0 ? (
-                <p className="py-6 text-center text-sm text-neutral-400">
-                  No follow-up actions assigned.
-                </p>
-              ) : (
-                <div className="divide-y divide-neutral-100">
-
-                  {project.followUps.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex justify-between gap-4 py-4"
-                    >
-
-                      <div>
-                        <p className="text-sm font-medium">
-                          {item.description}
-                        </p>
-
-                        <p className="mt-2 text-xs text-neutral-400">
-                          {item.assignedTo}
-                          {" · Due "}
-                          {item.dueDate}
-                        </p>
-                      </div>
-
-                      <span className="text-xs text-neutral-500">
-                        {item.completed
-                          ? "Completed"
-                          : "Pending"}
-                      </span>
-
-                    </div>
-                  ))}
-
-                </div>
-              )}
-
-            </Section>
-          </div>
-
-          {/* RESEARCH SOURCES */}
-
-          <div id="sources" className="scroll-mt-8">
-
-            <Section
-              title="Research Sources"
-              subtitle="Supporting evidence and public documentation"
-            >
-
-              {project.sources.length === 0 ? (
-                <p className="py-6 text-center text-sm text-neutral-400">
-                  No research sources attached.
-                </p>
-              ) : (
-                <div className="space-y-4">
-
-                  {project.sources.map((source) => (
-                    <div
-                      key={source.id}
-                      className="rounded-lg border border-neutral-200 p-5"
-                    >
-
-                      <p className="text-[10px] uppercase tracking-wider text-neutral-400">
-                        {source.publisher}
-                      </p>
-
-                      <a
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 block text-sm font-semibold text-[#792b40] hover:underline"
-                      >
-                        {source.title} ↗
-                      </a>
-
-                      <p className="mt-3 text-xs leading-6 text-neutral-500">
-                        {source.summary}
-                      </p>
-
-                      <p className="mt-4 text-[10px] text-neutral-400">
-                        Published: {source.publishedDate || "Unknown"}
-                        {" · "}
-                        Discovered: {source.discoveredDate}
-                        {" · "}
-                        Checked: {source.lastChecked || "Pending"}
-                      </p>
-
-                    </div>
-                  ))}
-
-                </div>
-              )}
-
-            </Section>
-          </div>
-
           {/* INTERNAL NOTES */}
 
           <Section title="Internal Leadership Notes">
@@ -697,76 +685,6 @@ export default async function OpportunityProfile({
 
           </Section>
 
-          {/* ACTIVITY HISTORY */}
-
-          <div id="activity" className="scroll-mt-8">
-
-            <Section
-              title="Activity & Change History"
-              subtitle="Executive edits and AI-generated updates"
-            >
-
-              {project.changes.length === 0 ? (
-                <div className="border-l-2 border-[#792b40] pl-5">
-
-                  <p className="text-xs text-neutral-400">
-                    {project.createdAt}
-                  </p>
-
-                  <p className="mt-2 text-sm font-medium">
-                    Opportunity created
-                  </p>
-
-                  <p className="mt-2 text-xs text-neutral-400">
-                    Source: {project.discoveredBy}
-                  </p>
-
-                </div>
-              ) : (
-                <div className="space-y-6">
-
-                  {[...project.changes]
-                    .sort((a, b) =>
-                      b.date.localeCompare(a.date)
-                    )
-                    .map((change) => (
-                      <div
-                        key={change.id}
-                        className="border-l-2 border-[#792b40] pl-5"
-                      >
-
-                        <p className="text-xs text-neutral-400">
-                          {change.date}
-                          {" · "}
-                          {change.changedBy}
-                        </p>
-
-                        <p className="mt-2 text-sm font-semibold">
-                          {change.field}
-                        </p>
-
-                        <p className="mt-2 text-xs text-neutral-400 line-through">
-                          {change.previousValue}
-                        </p>
-
-                        <p className="mt-2 text-sm">
-                          {change.newValue}
-                        </p>
-
-                        {change.reviewRequired && (
-                          <p className="mt-3 text-xs font-medium text-amber-600">
-                            Executive review required
-                          </p>
-                        )}
-
-                      </div>
-                    ))}
-
-                </div>
-              )}
-
-            </Section>
-          </div>
 
         </div>
 
@@ -801,178 +719,140 @@ export default async function OpportunityProfile({
           </section>
 
           {/* PURSUIT DECISION */}
-
           <Section
             title="Pursuit Decision"
             subtitle="Executive-controlled opportunity status"
           >
-
             <div className="mb-5 rounded-md bg-neutral-100 p-4">
-
-              <p className="text-xs text-neutral-500">
-                Current Status
-              </p>
-
-              <p className="mt-2 text-lg font-semibold">
-                {project.status}
-              </p>
-
+              <p className="text-xs text-neutral-500">Current Status</p>
+              <p className="mt-2 text-lg font-semibold">{decisionLabel(project.status)}</p>
             </div>
 
-            <div className="space-y-3">
-
-              <button
-                disabled
-                className="w-full rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-left text-xs font-semibold text-emerald-700 disabled:opacity-60"
-              >
-                Award Project
-              </button>
-
-              <button
-                disabled
-                className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3 text-left text-xs font-semibold text-neutral-600 disabled:opacity-60"
-              >
-                Disregard Opportunity
-              </button>
-
-              <button
-                disabled
-                className="w-full rounded-md border border-red-200 bg-red-50 px-4 py-3 text-left text-xs font-semibold text-red-700 disabled:opacity-60"
-              >
-                Unsuccessful Pursuit
-              </button>
-
-              <button
-                disabled
-                className="w-full rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-left text-xs font-semibold text-amber-700 disabled:opacity-60"
-              >
-                Place On Hold
-              </button>
-
-            </div>
-
-            <p className="mt-4 text-[10px] leading-5 text-neutral-400">
-              Decision controls will be activated when
-              secure database access is connected.
-            </p>
-
-          </Section>
-
-          {/* FINANCIAL SUMMARY */}
-
-          <Section title="Financial Summary">
-
-            <Detail
-              label="Estimated Value"
-              value={formatCurrency(project.estimatedValue)}
-            />
-
-            <Detail
-              label="Estimated Design Fee"
-              value={formatCurrency(project.estimatedDesignFee)}
-            />
-
-            <Detail
-              label="Win Probability"
-              value={
-                project.winProbability === null
-                  ? null
-                  : `${project.winProbability}%`
-              }
-            />
-
-            <Detail
-              label="Weighted Value"
-              value={formatCurrency(getWeightedValue(project))}
-            />
-
-            <Detail
-              label="Awarded Value"
-              value={formatCurrency(project.awardedValue)}
-            />
-
-          </Section>
-
-          {/* PROJECT TIMELINE */}
-
-          <Section title="Project Timeline">
-
-            <Detail
-              label="Origination Year"
-              value={project.year}
-            />
-
-            <Detail
-              label="Anticipated Award Year"
-              value={project.anticipatedAwardYear}
-            />
-
-            <Detail
-              label="Construction Year"
-              value={project.anticipatedConstructionYear}
-            />
-
-            <Detail
-              label="Bid Date"
-              value={project.anticipatedBidDate}
-            />
-
-            <Detail
-              label="Construction Start"
-              value={project.anticipatedStartDate}
-            />
-
-            <Detail
-              label="Next Follow-up"
-              value={project.nextFollowUp}
-            />
-
-          </Section>
-
-          {/* LOCATION */}
-
-          <Section title="Project Location">
-
-            <p className="text-sm font-semibold">
-              {project.city}, {project.state}
-            </p>
-
-            <p className="mt-2 text-xs text-neutral-500">
-              {project.address || "Exact address undetermined"}
-            </p>
-
-            <div className="mt-5 flex min-h-[150px] items-center justify-center rounded-lg bg-[#191f26] p-5 text-center">
-
-              <div>
-                <p className="text-3xl text-[#c47b90]">
-                  ◎
-                </p>
-
-                <p className="mt-3 text-xs text-neutral-400">
-                  Regional Map Integration
-                </p>
+            {pursuit === "reactivated" && (
+              <div role="status" className="mb-4 rounded-md bg-blue-50 p-3 text-xs leading-5 text-blue-700">
+                Project returned to the active pipeline. Previous decisions remain in its history.
+                <Link href="/forward100/opportunities" className="mt-2 block font-semibold hover:underline">
+                  View active opportunities →
+                </Link>
               </div>
+            )}
+            {pursuit === "saved" && (
+              <p role="status" className="mb-4 rounded-md bg-emerald-50 p-3 text-xs text-emerald-700">
+                Decision saved to Pursuit History.
+              </p>
+            )}
+            {pursuit === "invalid" && (
+              <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-xs text-red-700">
+                Check the selected decision and contract value, then try again.
+              </p>
+            )}
+            {pursuit === "stale" && (
+              <p role="alert" className="mb-4 rounded-md bg-amber-50 p-3 text-xs text-amber-800">
+                Another executive updated this project. Review its current status before trying again.
+              </p>
+            )}
+            {pursuit === "denied" && (
+              <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-xs text-red-700">
+                Your account is not authorized to make this decision.
+              </p>
+            )}
+            {pursuit === "error" && (
+              <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-xs text-red-700">
+                The decision could not be saved. No partial decision was recorded.
+              </p>
+            )}
 
-            </div>
+            {canDecide ? (
+              <form action={saveDecision} className="space-y-4">
+                <fieldset className="space-y-3">
+                  <legend className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+                    Select a decision
+                  </legend>
+                  {decisionOptions.filter((option) => option.status !== project.status).map((option) => (
+                    <label
+                      key={option.status}
+                      className={`flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3 text-xs font-semibold ${option.color}`}
+                    >
+                      <input
+                        type="radio"
+                        name="decision"
+                        value={option.status}
+                        required
+                        className="accent-[#792b40]"
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </fieldset>
 
-            <p className="mt-4 text-xs text-neutral-400">
-              Assigned market: {project.office}
-            </p>
+                <label className="block">
+                  <span className="text-xs font-medium text-neutral-600">Decision Reason</span>
+                  <textarea
+                    name="reason"
+                    rows={3}
+                    maxLength={2000}
+                    placeholder="Optional reason for the decision"
+                    className="mt-2 w-full resize-y rounded-md border border-neutral-200 p-3 text-xs"
+                  />
+                </label>
 
+                <label className="block">
+                  <span className="text-xs font-medium text-neutral-600">Awarded Contract Value ($)</span>
+                  <input
+                    name="awardedValue"
+                    type="number"
+                    min="0"
+                    max="999999999999.99"
+                    step="0.01"
+                    placeholder="If awarded; leave blank if unknown"
+                    className="mt-2 w-full rounded-md border border-neutral-200 p-3 text-xs"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-medium text-neutral-600">Successful Contractor</span>
+                  <input
+                    name="successfulCompetitor"
+                    type="text"
+                    maxLength={300}
+                    placeholder="If unsuccessful and known"
+                    className="mt-2 w-full rounded-md border border-neutral-200 p-3 text-xs"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-medium text-neutral-600">Additional Notes</span>
+                  <textarea
+                    name="notes"
+                    rows={2}
+                    maxLength={4000}
+                    placeholder="Optional internal notes"
+                    className="mt-2 w-full resize-y rounded-md border border-neutral-200 p-3 text-xs"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  className="w-full rounded-md bg-[#792b40] px-4 py-3 text-xs font-semibold text-white hover:bg-[#602033]"
+                >
+                  Save Pursuit Decision
+                </button>
+
+                <p className="text-[10px] leading-5 text-neutral-400">
+                  Saving records your name, the decision date and the previous status. Active and Pursuing projects remain in the open pipeline. Previous decisions are preserved in the audit trail.
+                </p>
+              </form>
+            ) : (
+              <p className="text-xs leading-6 text-neutral-500">
+                Only administrators and executives can record pursuit decisions.
+              </p>
+            )}
           </Section>
 
-          {/* RECORD INFORMATION */}
 
-          <Section title="Record Information">
 
-            <Detail label="Record ID" value={project.id} />
 
-            <Detail label="Created" value={project.createdAt} />
-
-            <Detail label="Last Updated" value={project.updatedAt} />
-
-          </Section>
-
+       
         </div>
 
       </div>
